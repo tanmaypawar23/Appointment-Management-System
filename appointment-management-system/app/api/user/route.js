@@ -1,23 +1,143 @@
 import connectMongoDB from "@/libs/mongodb";
 import User from "@/models/User";
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import bcrypt from "bcryptjs";
 
+// Check whether the logged-in user is an admin
+async function checkAdmin() {
+  const session = await getServerSession(authOptions);
+
+  return session?.user?.role === "admin";
+}
+
+// CREATE USER
 export async function POST(request) {
-  const { name, email, phoneNo, password, role } = await request.json();
-  await connectMongoDB();
-  await User.create({ name, email, phoneNo, password, role });
-  return NextResponse.json({ message: "User Created" }, { status: 201 });
+  try {
+    // 1. Check admin authentication
+    if (!(await checkAdmin())) {
+      return NextResponse.json(
+        { message: "Unauthorized. Admin access required." },
+        { status: 403 },
+      );
+    }
+
+    // 2. Get user details
+    const { name, email, phoneNo, password } = await request.json();
+
+    if (!name || !email || !password) {
+      return NextResponse.json(
+        { message: "All required fields must be filled." },
+        { status: 400 },
+      );
+    }
+
+    // 3. Connect to database
+    await connectMongoDB();
+
+    // 4. Check duplicate email
+    const existingUser = await User.findOne({
+      email: email.trim().toLowerCase(),
+    });
+
+    if (existingUser) {
+      return NextResponse.json(
+        { message: "Email already registered." },
+        { status: 409 },
+      );
+    }
+
+    // 5. Hash password
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // 6. Always create a normal user
+    // Never accept role from frontend
+    await User.create({
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      phoneNo,
+      password: hashedPassword,
+      role: "user",
+    });
+
+    return NextResponse.json(
+      { message: "User Created Successfully" },
+      { status: 201 },
+    );
+  } catch (error) {
+    console.error("Create User Error:", error);
+
+    return NextResponse.json(
+      { message: "Failed to create user." },
+      { status: 500 },
+    );
+  }
 }
 
+// GET ALL USERS
 export async function GET() {
-  await connectMongoDB();
-  const users = await User.find();
-  return NextResponse.json({ users });
+  try {
+    if (!(await checkAdmin())) {
+      return NextResponse.json(
+        { message: "Unauthorized. Admin access required." },
+        { status: 403 },
+      );
+    }
+
+    await connectMongoDB();
+
+    // Never return passwords
+    const users = await User.find().select("-password");
+
+    return NextResponse.json({ users });
+  } catch (error) {
+    console.error("Get Users Error:", error);
+
+    return NextResponse.json(
+      { message: "Failed to fetch users." },
+      { status: 500 },
+    );
+  }
 }
 
+// DELETE USER
 export async function DELETE(request) {
-  const id = request.nextUrl.searchParams.get("id");
-  await connectMongoDB();
-  await User.findByIdAndDelete(id);
-  return NextResponse.json({ message: "Topic deleted" }, { status: 200 });
+  try {
+    if (!(await checkAdmin())) {
+      return NextResponse.json(
+        { message: "Unauthorized. Admin access required." },
+        { status: 403 },
+      );
+    }
+
+    const id = request.nextUrl.searchParams.get("id");
+
+    if (!id) {
+      return NextResponse.json(
+        { message: "User ID is required." },
+        { status: 400 },
+      );
+    }
+
+    await connectMongoDB();
+
+    const deletedUser = await User.findByIdAndDelete(id);
+
+    if (!deletedUser) {
+      return NextResponse.json({ message: "User not found." }, { status: 404 });
+    }
+
+    return NextResponse.json(
+      { message: "User deleted successfully." },
+      { status: 200 },
+    );
+  } catch (error) {
+    console.error("Delete User Error:", error);
+
+    return NextResponse.json(
+      { message: "Failed to delete user." },
+      { status: 500 },
+    );
+  }
 }

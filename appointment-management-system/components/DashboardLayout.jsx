@@ -13,6 +13,7 @@ export default function DashboardLayout({ children }) {
 
         <main className={styles.dashboardContent}>{children}</main>
       </div>
+      <Footer />
     </div>
   );
 }

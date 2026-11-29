@@ -4,28 +4,27 @@ import EditIcon from "@mui/icons-material/Edit";
 import AddCircleIcon from "@mui/icons-material/AddCircle";
 import Link from "next/link";
 import DeleteBtn from "@/components/DeleteBtn";
+import { cookies } from "next/headers";
+
+const cookieStore = await cookies();
 
 const getUser = async () => {
   try {
-    const res = await fetch("http://localhost:3000/api/user", {
+    const res = await fetch(`${process.env.NEXTAUTH_URL}/api/user`, {
       cache: "no-store",
+      headers: {
+        Cookie: cookieStore.toString(),
+      },
     });
+
     if (!res.ok) {
       throw new Error("Failed to fetch users");
     }
-    return res.json();
+
+    return await res.json();
   } catch (error) {
-    console.log("Error loading Users:", error);
-  }
-};
-
-const deleteUser = async () => {
-  const confirmed = confirm("Are you sure?");
-
-  if (confirmed) {
-    await fetch(`http://localhost:3000/api/user?id=${id}`, {
-      method: "DELETE",
-    });
+    console.error(error);
+    return { users: [] };
   }
 };
 
@@ -34,13 +33,13 @@ export default async function UserManagement() {
 
   return (
     <>
-      <button
-        type="button"
-        className="text-white mb-4 bg-purple-700 hover:bg-purple-800 focus:ring-4 focus:ring-purple-300 font-medium rounded-lg text-sm px-5 py-2.5"
+      <Link
+        href="/admin-dashboard/user-mangement/add-user"
+        className="text-white mb-4 bg-purple-700 rounded-lg px-5 py-2.5 inline-flex items-center gap-2"
       >
         <AddCircleIcon fontSize="small" />
         Add User
-      </button>
+      </Link>
 
       <div className="relative overflow-x-auto bg-white shadow-sm rounded-xl border border-gray-200">
         <table className="w-full text-sm text-left text-gray-600">

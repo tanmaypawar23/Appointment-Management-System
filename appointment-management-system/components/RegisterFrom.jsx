@@ -131,7 +131,7 @@ export default function RegisterFrom() {
         },
         body: JSON.stringify({
           name,
-          email,
+          email: email.trim().toLowerCase(),
           password,
         }),
       });
@@ -144,6 +144,7 @@ export default function RegisterFrom() {
       }
     } catch (error) {
       console.log("Error during registration: ", error);
+      setError("Something went wrong. Please try again.");
     }
   };
   return (

@@ -3,24 +3,21 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function EditUserFrom({
-  id,
-  name,
-  email,
-  phoneNo,
-  password,
-  role,
-}) {
+export default function EditUserFrom({ id, name, email, phoneNo, role }) {
   const [newName, setNewName] = useState(name);
   const [newEmail, setNewEmail] = useState(email);
   const [newPhoneNo, setNewPhoneNo] = useState(phoneNo);
-  const [newPassword, setNewPassword] = useState(password);
+  const [newPassword, setNewPassword] = useState("");
   const [newRole, setNewRole] = useState(role);
 
   const router = useRouter();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (newPassword && newPassword !== confirmPassword) {
+      alert("Password does not match!");
+      return;
+    }
     try {
       const res = await fetch(`http://localhost:3000/api/user/${id}`, {
         method: "PUT",
@@ -39,7 +36,7 @@ export default function EditUserFrom({
         throw new Error("Failed to update topic");
       }
       router.refresh();
-      router.push("/user-management");
+      router.push("/admin-dashboard/user-mangement");
     } catch (error) {}
   };
   return (
@@ -85,11 +82,13 @@ export default function EditUserFrom({
                 Phone Number <span className="text-red-500">*</span>
               </label>
               <input
-                type="number"
+                type="tel"
                 id="phone"
                 placeholder="Enter phone number"
                 className="w-full px-4 py-3 text-sm text-gray-800 bg-white border border-gray-300 rounded-lg outline-none transition-all focus:border-[#6C35D8] focus:ring-2 focus:ring-purple-100 placeholder:text-gray-400"
                 required
+                pattern="\+?[0-9]{7,15}"
+                maxLength={16}
                 onChange={(e) => setNewPhoneNo(e.target.value)}
                 value={newPhoneNo}
               />
@@ -128,7 +127,6 @@ export default function EditUserFrom({
               id="password"
               placeholder="Enter password"
               className="w-full px-4 py-3 text-sm text-gray-800 bg-white border border-gray-300 rounded-lg outline-none transition-all focus:border-[#6C35D8] focus:ring-2 focus:ring-purple-100 placeholder:text-gray-400"
-              required
               onChange={(e) => setNewPassword(e.target.value)}
               value={newPassword}
             />
@@ -143,6 +141,7 @@ export default function EditUserFrom({
               Confirm Password <span className="text-red-500">*</span>
             </label>
             <input
+              onChange={(e) => setConfirmPassword(e.target.value)}
               type="password"
               id="confirm_password"
               placeholder="Confirm your password"

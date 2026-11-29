@@ -1,7 +1,7 @@
 "use client";
 import { signOut } from "next-auth/react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+
 import styles from "../style/Navbar.module.css";
 import Avatar from "@mui/material/Avatar";
 import LogoutIcon from "@mui/icons-material/Logout";
@@ -9,7 +9,6 @@ import Tooltip from "@mui/material/Tooltip";
 import { useSession } from "next-auth/react";
 
 export default function NavbarDashboard() {
-  const router = useRouter();
   const { data: session, status } = useSession();
 
   const username = session?.user?.name || "User";

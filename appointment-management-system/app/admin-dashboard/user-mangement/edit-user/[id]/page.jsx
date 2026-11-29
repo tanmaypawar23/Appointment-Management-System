@@ -1,10 +1,16 @@
 import EditUserFrom from "@/components/editUserFrom";
-import { cache } from "react";
+import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
+
+const cookieStore = await cookies();
 
 const getUserById = async (id) => {
   try {
     const res = await fetch(`http://localhost:3000/api/user/${id}`, {
       cache: "no-store",
+      headers: {
+        Cookie: cookieStore.toString(),
+      },
     });
 
     if (!res.ok) {
@@ -19,8 +25,13 @@ const getUserById = async (id) => {
 
 export default async function EditUser({ params }) {
   const { id } = await params;
-  const { user } = await getUserById(id);
-  const { name, email, phoneNo, password, role } = user;
+  const result = await getUserById(id);
+
+  if (!result?.user) {
+    notFound();
+  }
+
+  const { name, email, phoneNo, role } = result.user;
 
   return (
     <EditUserFrom
@@ -28,7 +39,6 @@ export default async function EditUser({ params }) {
       name={name}
       email={email}
       phoneNo={phoneNo}
-      password={password}
       role={role}
     />
   );

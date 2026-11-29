@@ -14,6 +14,10 @@ export default function AddUser() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (password !== confirmPassword) {
+      alert("Password does not match!");
+      return;
+    }
     if (!name || !email || !password || !confirmPassword) {
       alert("All feilds are required");
       return;
