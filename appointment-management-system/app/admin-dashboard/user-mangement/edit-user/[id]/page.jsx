@@ -2,10 +2,10 @@ import EditUserFrom from "@/components/editUserFrom";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 
-const cookieStore = await cookies();
-
 const getUserById = async (id) => {
   try {
+    const cookieStore = await cookies();
+
     const res = await fetch(`http://localhost:3000/api/user/${id}`, {
       cache: "no-store",
       headers: {

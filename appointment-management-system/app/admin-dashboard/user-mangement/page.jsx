@@ -6,12 +6,13 @@ import Link from "next/link";
 import DeleteBtn from "@/components/DeleteBtn";
 import { cookies } from "next/headers";
 
-const cookieStore = await cookies();
-
 const getUser = async () => {
   try {
+    const cookieStore = await cookies();
+
     const res = await fetch(`${process.env.NEXTAUTH_URL}/api/user`, {
       cache: "no-store",
+
       headers: {
         Cookie: cookieStore.toString(),
       },

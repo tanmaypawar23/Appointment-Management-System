@@ -33,12 +33,36 @@ export async function POST(request) {
       );
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(normalizedEmail)) {
+      return NextResponse.json(
+        { message: "Invalid email address." },
+        { status: 400 },
+      );
+    }
+
+    if (
+      password.length < 8 ||
+      !/[A-Z]/.test(password) ||
+      !/[a-z]/.test(password) ||
+      !/[0-9]/.test(password) ||
+      !/[!@#$%^&*(),.?":{}|<>_\-]/.test(password)
+    ) {
+      return NextResponse.json(
+        { message: "Password does not meet security requirements." },
+        { status: 400 },
+      );
+    }
+
     // 3. Connect to database
     await connectMongoDB();
 
     // 4. Check duplicate email
     const existingUser = await User.findOne({
-      email: email.trim().toLowerCase(),
+      email: normalizedEmail,
     });
 
     if (existingUser) {
@@ -55,7 +79,7 @@ export async function POST(request) {
     // Never accept role from frontend
     await User.create({
       name: name.trim(),
-      email: email.trim().toLowerCase(),
+      email: normalizedEmail,
       phoneNo,
       password: hashedPassword,
       role: "user",

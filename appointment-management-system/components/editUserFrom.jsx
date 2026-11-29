@@ -4,25 +4,36 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 export default function EditUserFrom({ id, name, email, phoneNo, role }) {
-  const [newName, setNewName] = useState(name);
-  const [newEmail, setNewEmail] = useState(email);
-  const [newPhoneNo, setNewPhoneNo] = useState(phoneNo);
+  const [newName, setNewName] = useState(name ?? "");
+  const [newEmail, setNewEmail] = useState(email ?? "");
+  const [newPhoneNo, setNewPhoneNo] = useState(phoneNo ?? "");
   const [newPassword, setNewPassword] = useState("");
-  const [newRole, setNewRole] = useState(role);
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [newRole, setNewRole] = useState(role ?? "user");
+  const [error, setError] = useState("");
 
   const router = useRouter();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    setError("");
+
     if (newPassword && newPassword !== confirmPassword) {
-      alert("Password does not match!");
+      setError("Password does not match!");
       return;
     }
+
+    if (newPassword && newPassword.length < 8) {
+      setError("Password must contain at least 8 characters.");
+      return;
+    }
+
     try {
-      const res = await fetch(`http://localhost:3000/api/user/${id}`, {
+      const res = await fetch(`/api/user/${id}`, {
         method: "PUT",
         headers: {
-          "Content-type": "application/json",
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           newName,
@@ -32,13 +43,23 @@ export default function EditUserFrom({ id, name, email, phoneNo, role }) {
           newRole,
         }),
       });
+
+      const data = await res.json();
+
       if (!res.ok) {
-        throw new Error("Failed to update topic");
+        throw new Error(data.message || "Failed to update user.");
       }
-      router.refresh();
+
+      alert("User updated successfully!");
+
       router.push("/admin-dashboard/user-mangement");
-    } catch (error) {}
+      router.refresh();
+    } catch (error) {
+      console.error("Update User Error:", error);
+      setError(error.message || "Something went wrong.");
+    }
   };
+
   return (
     <div className="w-full max-w-4xl mx-auto p-4 md:p-6">
       {/* Form Card */}
@@ -142,18 +163,29 @@ export default function EditUserFrom({ id, name, email, phoneNo, role }) {
             </label>
             <input
               onChange={(e) => setConfirmPassword(e.target.value)}
+              value={confirmPassword}
               type="password"
               id="confirm_password"
               placeholder="Confirm your password"
               className="w-full px-4 py-3 text-sm text-gray-800 bg-white border border-gray-300 rounded-lg outline-none transition-all focus:border-[#6C35D8] focus:ring-2 focus:ring-purple-100 placeholder:text-gray-400"
             />
           </div>
+          {error && <p className="text-red-600 text-sm mb-4">{error}</p>}
 
           {/* Buttons */}
           <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 border-t border-gray-200 pt-5">
             <button
-              type="reset"
-              className="px-6 py-3 text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+              type="button"
+              onClick={() => {
+                setNewName(name);
+                setNewEmail(email);
+                setNewPhoneNo(phoneNo || "");
+                setNewPassword("");
+                setConfirmPassword("");
+                setNewRole(role);
+                setError("");
+              }}
+              className="px-6 py-3 text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg"
             >
               Reset
             </button>

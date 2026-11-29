@@ -9,36 +9,57 @@ export default function AddUser() {
   const [phoneNo, setPhoneNo] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState("");
 
   const router = useRouter();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (password !== confirmPassword) {
-      alert("Password does not match!");
+
+    setError("");
+
+    if (!name.trim() || !email.trim() || !password || !confirmPassword) {
+      setError("All fields are required.");
       return;
     }
-    if (!name || !email || !password || !confirmPassword) {
-      alert("All feilds are required");
+
+    if (password.length < 8) {
+      setError("Password must contain at least 8 characters.");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setError("Password does not match!");
       return;
     }
 
     try {
-      const res = await fetch("http://localhost:3000/api/user", {
+      const res = await fetch("/api/user", {
         method: "POST",
         headers: {
-          "Content-type": "application/json",
+          "Content-Type": "application/json",
         },
-        body: JSON.stringify({ name, email, phoneNo, password }),
+        body: JSON.stringify({
+          name,
+          email: email.trim().toLowerCase(),
+          phoneNo,
+          password,
+        }),
       });
 
-      if (res.ok) {
-        router.push("/admin-dashboard/user-mangement");
-      } else {
-        throw new Error("Failed to create a topic");
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to create user.");
       }
+
+      alert("User created successfully!");
+
+      router.push("/admin-dashboard/user-mangement");
+      router.refresh();
     } catch (error) {
-      console.log(error);
+      console.error("Add User Error:", error);
+      setError(error.message || "Something went wrong.");
     }
   };
 
@@ -151,6 +172,8 @@ export default function AddUser() {
               value={confirmPassword}
             />
           </div>
+
+          {error && <p className="text-red-600 text-sm mb-4">{error}</p>}
 
           {/* Buttons */}
           <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 border-t border-gray-200 pt-5">

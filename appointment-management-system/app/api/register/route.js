@@ -7,18 +7,18 @@ export async function POST(req) {
   try {
     const { name, email, password } = await req.json();
 
-    // 1. Check required fields
-    if (!name || !email || !password) {
+    // Required fields
+    if (!name?.trim() || !email?.trim() || !password) {
       return NextResponse.json(
         { message: "All fields are required." },
         { status: 400 },
       );
     }
 
-    // 2. Normalize email
+    // Normalize email
     const normalizedEmail = email.trim().toLowerCase();
 
-    // 3. Validate email format on server
+    // Email format validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRegex.test(normalizedEmail)) {
@@ -28,17 +28,65 @@ export async function POST(req) {
       );
     }
 
-    // 4. Hash password
-    const hashedPassword = await bcrypt.hash(password, 10);
+    // Password validation
+    if (password.length < 8) {
+      return NextResponse.json(
+        { message: "Password must contain at least 8 characters." },
+        { status: 400 },
+      );
+    }
 
-    // 5. Connect to MongoDB
+    if (!/[A-Z]/.test(password)) {
+      return NextResponse.json(
+        { message: "Password needs an uppercase letter." },
+        { status: 400 },
+      );
+    }
+
+    if (!/[a-z]/.test(password)) {
+      return NextResponse.json(
+        { message: "Password needs a lowercase letter." },
+        { status: 400 },
+      );
+    }
+
+    if (!/[0-9]/.test(password)) {
+      return NextResponse.json(
+        { message: "Password needs a number." },
+        { status: 400 },
+      );
+    }
+
+    if (!/[!@#$%^&*(),.?":{}|<>_\-]/.test(password)) {
+      return NextResponse.json(
+        { message: "Password needs a special character." },
+        { status: 400 },
+      );
+    }
+
     await connectMongoDB();
 
-    // 6. Create user
+    // Check duplicate email
+    const existingUser = await User.findOne({
+      email: normalizedEmail,
+    });
+
+    if (existingUser) {
+      return NextResponse.json(
+        { message: "Email already registered." },
+        { status: 409 },
+      );
+    }
+
+    // Hash password
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // Create user
     await User.create({
       name: name.trim(),
       email: normalizedEmail,
       password: hashedPassword,
+      role: "user",
     });
 
     return NextResponse.json(
@@ -48,8 +96,16 @@ export async function POST(req) {
   } catch (error) {
     console.error("Registration Error:", error);
 
+    // Handle duplicate email database error
+    if (error.code === 11000) {
+      return NextResponse.json(
+        { message: "Email already registered." },
+        { status: 409 },
+      );
+    }
+
     return NextResponse.json(
-      { message: "An error occurred while registering the user." },
+      { message: "An error occurred while registering." },
       { status: 500 },
     );
   }

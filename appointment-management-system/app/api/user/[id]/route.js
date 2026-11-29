@@ -4,24 +4,19 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import bcrypt from "bcryptjs";
+import mongoose from "mongoose";
 
-const session = await getServerSession(authOptions);
-if (!session || session.user?.role !== "admin") {
-  return NextResponse.json(
-    { message: "Unauthorized. Admin access required." },
-    { status: 403 },
-  );
+// Check admin authentication
+async function checkAdmin() {
+  const session = await getServerSession(authOptions);
+
+  return session?.user?.role === "admin";
 }
 
-if (session?.user?.role !== "admin") {
-  return NextResponse.json({ message: "Unauthorized access" }, { status: 403 });
-}
-
-export async function PUT(request, { params }) {
+// GET SINGLE USER
+export async function GET(request, { params }) {
   try {
-    const session = await getServerSession(authOptions);
-
-    if (!session || session.user?.role !== "admin") {
+    if (!(await checkAdmin())) {
       return NextResponse.json(
         { message: "Unauthorized. Admin access required." },
         { status: 403 },
@@ -30,27 +25,102 @@ export async function PUT(request, { params }) {
 
     const { id } = await params;
 
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json(
+        { message: "Invalid user ID." },
+        { status: 400 },
+      );
+    }
+
+    await connectMongoDB();
+
+    const user = await User.findById(id).select("-password");
+
+    if (!user) {
+      return NextResponse.json({ message: "User not found." }, { status: 404 });
+    }
+
+    return NextResponse.json({ user }, { status: 200 });
+  } catch (error) {
+    console.error("Get User Error:", error);
+
+    return NextResponse.json(
+      { message: "Failed to fetch user." },
+      { status: 500 },
+    );
+  }
+}
+
+// UPDATE USER
+export async function PUT(request, { params }) {
+  try {
+    if (!(await checkAdmin())) {
+      return NextResponse.json(
+        { message: "Unauthorized. Admin access required." },
+        { status: 403 },
+      );
+    }
+
+    const { id } = await params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json(
+        { message: "Invalid user ID." },
+        { status: 400 },
+      );
+    }
+
     const { newName, newEmail, newPhoneNo, newPassword, newRole } =
       await request.json();
 
-    // Only allow valid roles
+    if (!newName?.trim() || !newEmail?.trim()) {
+      return NextResponse.json(
+        { message: "Name and email are required." },
+        { status: 400 },
+      );
+    }
+
     if (newRole && !["user", "admin"].includes(newRole)) {
       return NextResponse.json({ message: "Invalid role." }, { status: 400 });
     }
 
-    const updateData = {
-      name: newName,
-      email: newEmail?.trim().toLowerCase(),
-      phoneNo: newPhoneNo,
-      role: newRole,
-    };
+    await connectMongoDB();
 
-    // Hash password only when a new password is provided
-    if (newPassword) {
-      updateData.password = await bcrypt.hash(newPassword, 10);
+    const normalizedEmail = newEmail.trim().toLowerCase();
+
+    // Check whether another user already uses this email
+    const existingUser = await User.findOne({
+      email: normalizedEmail,
+      _id: { $ne: id },
+    });
+
+    if (existingUser) {
+      return NextResponse.json(
+        { message: "Email already registered." },
+        { status: 409 },
+      );
     }
 
-    await connectMongoDB();
+    const updateData = {
+      name: newName.trim(),
+      email: normalizedEmail,
+      phoneNo: newPhoneNo?.trim() || "",
+    };
+
+    if (newRole) {
+      updateData.role = newRole;
+    }
+
+    if (newPassword) {
+      if (newPassword.length < 8) {
+        return NextResponse.json(
+          { message: "Password must contain at least 8 characters." },
+          { status: 400 },
+        );
+      }
+
+      updateData.password = await bcrypt.hash(newPassword, 10);
+    }
 
     const updatedUser = await User.findByIdAndUpdate(id, updateData, {
       new: true,
@@ -62,7 +132,7 @@ export async function PUT(request, { params }) {
     }
 
     return NextResponse.json(
-      { message: "User Updated Successfully" },
+      { message: "User updated successfully." },
       { status: 200 },
     );
   } catch (error) {
@@ -73,11 +143,4 @@ export async function PUT(request, { params }) {
       { status: 500 },
     );
   }
-}
-
-export async function GET(request, { params }) {
-  const { id } = await params;
-  await connectMongoDB();
-  const user = await User.findById(id).select("-password");
-  return NextResponse.json({ user }, { status: 200 });
 }
