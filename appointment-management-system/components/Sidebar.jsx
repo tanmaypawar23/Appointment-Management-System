@@ -81,6 +81,11 @@ export default function Sidebar() {
       icon: <DashboardIcon />,
     },
     {
+      name: "Profile",
+      href: "/dashboard/profile",
+      icon: <PersonIcon />,
+    },
+    {
       name: "Book Appointment",
       href: "/book-appointment",
       icon: <AddCircleIcon />,
@@ -99,11 +104,6 @@ export default function Sidebar() {
       name: "Notifications",
       href: "/notifications",
       icon: <NotificationsIcon />,
-    },
-    {
-      name: "Profile",
-      href: "/profile",
-      icon: <PersonIcon />,
     },
     {
       name: "Settings",
