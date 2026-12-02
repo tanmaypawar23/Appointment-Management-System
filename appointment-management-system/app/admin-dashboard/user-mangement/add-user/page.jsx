@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 
 export default function AddUser() {
   const [name, setName] = useState("");
@@ -10,6 +12,8 @@ export default function AddUser() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const router = useRouter();
 
@@ -136,6 +140,7 @@ export default function AddUser() {
           </div>
 
           {/* Password */}
+          {/* Password */}
           <div className="mb-6">
             <label
               htmlFor="password"
@@ -143,15 +148,27 @@ export default function AddUser() {
             >
               Password <span className="text-red-500">*</span>
             </label>
-            <input
-              type="password"
-              id="password"
-              placeholder="Enter password"
-              className="w-full px-4 py-3 text-sm text-gray-800 bg-white border border-gray-300 rounded-lg outline-none transition-all focus:border-[#6C35D8] focus:ring-2 focus:ring-purple-100 placeholder:text-gray-400"
-              required
-              onChange={(e) => setPassword(e.target.value)}
-              value={password}
-            />
+
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                id="password"
+                placeholder="Enter password"
+                className="w-full px-4 py-3 pr-12 text-sm text-gray-800 bg-white border border-gray-300 rounded-lg outline-none transition-all focus:border-[#6C35D8] focus:ring-2 focus:ring-purple-100 placeholder:text-gray-400"
+                required
+                onChange={(e) => setPassword(e.target.value)}
+                value={password}
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-[#6C35D8]"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+              </button>
+            </div>
           </div>
 
           {/* Confirm Password */}
@@ -162,15 +179,33 @@ export default function AddUser() {
             >
               Confirm Password <span className="text-red-500">*</span>
             </label>
-            <input
-              type="password"
-              id="confirm_password"
-              placeholder="Confirm your password"
-              className="w-full px-4 py-3 text-sm text-gray-800 bg-white border border-gray-300 rounded-lg outline-none transition-all focus:border-[#6C35D8] focus:ring-2 focus:ring-purple-100 placeholder:text-gray-400"
-              required
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              value={confirmPassword}
-            />
+
+            <div className="relative">
+              <input
+                type={showConfirmPassword ? "text" : "password"}
+                id="confirm_password"
+                placeholder="Confirm your password"
+                className="w-full px-4 py-3 pr-12 text-sm text-gray-800 bg-white border border-gray-300 rounded-lg outline-none transition-all focus:border-[#6C35D8] focus:ring-2 focus:ring-purple-100 placeholder:text-gray-400"
+                required
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                value={confirmPassword}
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-[#6C35D8]"
+                aria-label={
+                  showConfirmPassword ? "Hide password" : "Show password"
+                }
+              >
+                {showConfirmPassword ? (
+                  <VisibilityOffIcon />
+                ) : (
+                  <VisibilityIcon />
+                )}
+              </button>
+            </div>
           </div>
 
           {error && <p className="text-red-600 text-sm mb-4">{error}</p>}

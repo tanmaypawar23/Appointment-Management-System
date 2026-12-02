@@ -107,9 +107,9 @@ export default async function UserManagement() {
                 </td>
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">
-                    <button className="text-blue-600 hover:underline">
+                    {/* <button className="text-blue-600 hover:underline">
                       <VisibilityIcon />
-                    </button>
+                    </button> */}
 
                     <Link
                       href={`/admin-dashboard/user-mangement/edit-user/${user._id}`}
