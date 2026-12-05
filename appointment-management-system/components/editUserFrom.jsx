@@ -75,7 +75,7 @@ export default function EditUserFrom({ id, name, email, phoneNo, role }) {
       <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
         {/* Header */}
         <div className="px-6 py-5 border-b border-gray-200 bg-gray-50">
-          <h1 className="text-2xl font-bold text-[#17213B]">Edit User</h1>
+          <h1 className="text-2xl font-bold text-[#091534]">Edit User</h1>
           <p className="text-sm text-gray-500 mt-1">
             Update user details to edit a user.
           </p>
@@ -88,7 +88,7 @@ export default function EditUserFrom({ id, name, email, phoneNo, role }) {
             <div>
               <label
                 htmlFor="first_name"
-                className="block mb-2 text-sm font-semibold text-[#17213B]"
+                className="block mb-2 text-sm font-semibold text-[#091534]"
               >
                 Full Name <span className="text-red-500">*</span>
               </label>
@@ -96,7 +96,7 @@ export default function EditUserFrom({ id, name, email, phoneNo, role }) {
                 type="text"
                 id="first_name"
                 placeholder="Enter first name"
-                className="w-full px-4 py-3 text-sm text-gray-800 bg-white border border-gray-300 rounded-lg outline-none transition-all focus:border-[#6C35D8] focus:ring-2 focus:ring-purple-100 placeholder:text-gray-400"
+                className="w-full px-4 py-3 text-sm text-gray-800 bg-white border border-gray-300 rounded-lg outline-none transition-all focus:border-[#4c7cf6] focus:ring-2 focus:ring-[#dbe6ff] placeholder:text-gray-400"
                 required
                 onChange={(e) => setNewName(e.target.value)}
                 value={newName}
@@ -107,7 +107,7 @@ export default function EditUserFrom({ id, name, email, phoneNo, role }) {
             <div>
               <label
                 htmlFor="phone"
-                className="block mb-2 text-sm font-semibold text-[#17213B]"
+                className="block mb-2 text-sm font-semibold text-[#091534]"
               >
                 Phone Number
               </label>
@@ -115,7 +115,7 @@ export default function EditUserFrom({ id, name, email, phoneNo, role }) {
                 type="tel"
                 id="phone"
                 placeholder="Enter phone number"
-                className="w-full px-4 py-3 text-sm text-gray-800 bg-white border border-gray-300 rounded-lg outline-none transition-all focus:border-[#6C35D8] focus:ring-2 focus:ring-purple-100 placeholder:text-gray-400"
+                className="w-full px-4 py-3 text-sm text-gray-800 bg-white border border-gray-300 rounded-lg outline-none transition-all focus:border-[#4c7cf6] focus:ring-2 focus:ring-[#dbe6ff] placeholder:text-gray-400"
                 pattern="\+?[0-9]{7,15}"
                 maxLength={16}
                 onChange={(e) => setNewPhoneNo(e.target.value)}
@@ -128,7 +128,7 @@ export default function EditUserFrom({ id, name, email, phoneNo, role }) {
           <div className="mb-6">
             <label
               htmlFor="email"
-              className="block mb-2 text-sm font-semibold text-[#17213B]"
+              className="block mb-2 text-sm font-semibold text-[#091534]"
             >
               Email Address <span className="text-red-500">*</span>
             </label>
@@ -136,7 +136,7 @@ export default function EditUserFrom({ id, name, email, phoneNo, role }) {
               type="email"
               id="email"
               placeholder="example@gmail.com"
-              className="w-full px-4 py-3 text-sm text-gray-800 bg-white border border-gray-300 rounded-lg outline-none transition-all focus:border-[#6C35D8] focus:ring-2 focus:ring-purple-100 placeholder:text-gray-400"
+              className="w-full px-4 py-3 text-sm text-gray-800 bg-white border border-gray-300 rounded-lg outline-none transition-all focus:border-[#4c7cf6] focus:ring-2 focus:ring-[#dbe6ff] placeholder:text-gray-400"
               required
               onChange={(e) => setNewEmail(e.target.value)}
               value={newEmail}
@@ -147,7 +147,7 @@ export default function EditUserFrom({ id, name, email, phoneNo, role }) {
           <div className="mb-6">
             <label
               htmlFor="password"
-              className="block mb-2 text-sm font-semibold text-[#17213B]"
+              className="block mb-2 text-sm font-semibold text-[#091534]"
             >
               Password
             </label>
@@ -157,7 +157,7 @@ export default function EditUserFrom({ id, name, email, phoneNo, role }) {
                 type={showPassword ? "text" : "password"}
                 id="password"
                 placeholder="Enter password"
-                className="w-full px-4 py-3 pr-12 text-sm text-gray-800 bg-white border border-gray-300 rounded-lg outline-none transition-all focus:border-[#6C35D8] focus:ring-2 focus:ring-purple-100 placeholder:text-gray-400"
+                className="w-full px-4 py-3 pr-12 text-sm text-gray-800 bg-white border border-gray-300 rounded-lg outline-none transition-all focus:border-[#4c7cf6] focus:ring-2 focus:ring-[#dbe6ff] placeholder:text-gray-400"
                 onChange={(e) => setNewPassword(e.target.value)}
                 value={newPassword}
               />
@@ -165,7 +165,7 @@ export default function EditUserFrom({ id, name, email, phoneNo, role }) {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-[#6C35D8]"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-[#4c7cf6]"
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
@@ -177,7 +177,7 @@ export default function EditUserFrom({ id, name, email, phoneNo, role }) {
           <div className="mb-8">
             <label
               htmlFor="confirm_password"
-              className="block mb-2 text-sm font-semibold text-[#17213B]"
+              className="block mb-2 text-sm font-semibold text-[#091534]"
             >
               Confirm Password
             </label>
@@ -187,7 +187,7 @@ export default function EditUserFrom({ id, name, email, phoneNo, role }) {
                 type={showConfirmPassword ? "text" : "password"}
                 id="confirm_password"
                 placeholder="Confirm your password"
-                className="w-full px-4 py-3 pr-12 text-sm text-gray-800 bg-white border border-gray-300 rounded-lg outline-none transition-all focus:border-[#6C35D8] focus:ring-2 focus:ring-purple-100 placeholder:text-gray-400"
+                className="w-full px-4 py-3 pr-12 text-sm text-gray-800 bg-white border border-gray-300 rounded-lg outline-none transition-all focus:border-[#4c7cf6] focus:ring-2 focus:ring-[#dbe6ff] placeholder:text-gray-400"
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 value={confirmPassword}
               />
@@ -195,7 +195,7 @@ export default function EditUserFrom({ id, name, email, phoneNo, role }) {
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-[#6C35D8]"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-[#4c7cf6]"
                 aria-label={
                   showConfirmPassword ? "Hide password" : "Show password"
                 }
@@ -230,7 +230,7 @@ export default function EditUserFrom({ id, name, email, phoneNo, role }) {
 
             <button
               type="submit"
-              className="px-7 py-3 text-sm font-semibold text-white bg-[#6C35D8] hover:bg-[#5826B5] rounded-lg shadow-sm focus:ring-4 focus:ring-purple-200 transition-all"
+              className="px-7 py-3 text-sm font-semibold text-white bg-[#4c7cf6] hover:bg-[#2f5fd8] rounded-lg shadow-sm focus:ring-4 focus:ring-[#c9d8fd] transition-all"
             >
               Edit User
             </button>

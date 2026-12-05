@@ -46,7 +46,7 @@ const SignInContainer = styled(Stack)(() => ({
   padding: "32px",
   justifyContent: "center",
   alignItems: "center",
-  backgroundColor: "#270e57",
+  backgroundColor: "#091534",
 }));
 
 export default function RegisterFrom() {

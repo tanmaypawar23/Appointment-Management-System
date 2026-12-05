@@ -28,7 +28,9 @@ export default function NavbarDashboard() {
       </div>
 
       <div className={styles.navbar_button}>
-        <Avatar>{username.charAt(0).toUpperCase()}</Avatar>
+        <Avatar sx={{ bgcolor: "#4c7cf6" }}>
+          {username.charAt(0).toUpperCase()}
+        </Avatar>
         <div>
           <h1>{status === "loading" ? "Loading..." : username}</h1>
         </div>

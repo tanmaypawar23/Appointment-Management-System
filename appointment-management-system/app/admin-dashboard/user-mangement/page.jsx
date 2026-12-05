@@ -35,18 +35,18 @@ export default async function UserManagement() {
       <div className="flex items-center justify-between mb-5">
         <Link
           href="/admin-dashboard/user-mangement/add-user"
-          className="text-white bg-purple-700 hover:bg-purple-800 rounded-lg px-5 py-2.5 inline-flex items-center gap-2"
+          className="text-white bg-[#4c7cf6] hover:bg-[#2f5fd8] rounded-lg px-5 py-2.5 inline-flex items-center gap-2"
         >
           <AddCircleIcon fontSize="small" />
           Add User
         </Link>
 
-        <div className="bg-purple-50 border border-purple-200 rounded-lg px-5 py-2.5">
+        <div className="bg-[#eaf0ff] border border-[#c9d8fd] rounded-lg px-5 py-2.5">
           <span className="text-gray-600 text-sm font-medium">
             Total Users:
           </span>
 
-          <span className="text-purple-700 font-bold text-lg ml-2">
+          <span className="text-[#2f5fd8] font-bold text-lg ml-2">
             {users.length}
           </span>
         </div>
@@ -90,7 +90,7 @@ export default async function UserManagement() {
                 {/* <td className="px-6 py-4">{user._id}</td> */}
                 <th
                   scope="row"
-                  className="px-6 py-4 font-semibold text-[#17213B] whitespace-nowrap"
+                  className="px-6 py-4 font-semibold text-[#091534] whitespace-nowrap"
                 >
                   {user.name}
                 </th>
@@ -111,7 +111,7 @@ export default async function UserManagement() {
 
                     <Link
                       href={`/admin-dashboard/user-mangement/edit-user/${user._id}`}
-                      className="text-purple-600 hover:text-purple-800"
+                      className="text-[#4c7cf6] hover:text-[#2f5fd8]"
                     >
                       <EditIcon />
                     </Link>

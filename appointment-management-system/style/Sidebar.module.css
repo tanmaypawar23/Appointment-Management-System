@@ -1,11 +1,15 @@
 .sidebar {
-  min-height: 100%;
+  position: sticky;
+  top: 4.5rem;
+  height: calc(100vh - 4.5rem);
+  align-self: flex-start;
   flex-shrink: 0;
   background-color: #ffffff;
-  border-right: 1px solid #e8e5ef;
-  box-shadow: 2px 0 10px rgba(23, 33, 59, 0.04);
+  border-right: 1px solid #e3e8f4;
+  box-shadow: 2px 0 10px rgba(9, 21, 52, 0.05);
   transition: width 0.3s ease;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .sidebarClosed {
@@ -25,7 +29,7 @@
 }
 
 .sidebarHeader h3 {
-  color: #17213b;
+  color: #091534;
   font-size: 18px;
   margin: 0;
 }
@@ -36,7 +40,7 @@
   min-width: 42px;
   border: none;
   border-radius: 12px;
-  color: #6c35d8;
+  color: #4c7cf6;
   background: transparent;
   cursor: pointer;
   display: flex;
@@ -46,7 +50,7 @@
 }
 
 .menuButton:hover {
-  background-color: #f1ebff;
+  background-color: #eaf0ff;
 }
 
 .sidebarContent {
@@ -62,19 +66,19 @@
   gap: 15px;
   padding: 12px;
   border-radius: 10px;
-  color: #17213b;
+  color: #091534;
   text-decoration: none;
   white-space: nowrap;
   transition: 0.2s ease;
 }
 
 .sidebarLink:hover {
-  background-color: #f1ebff;
-  color: #6c35d8;
+  background-color: #eaf0ff;
+  color: #4c7cf6;
 }
 
 .sidebarLink svg {
-  color: #6c35d8;
+  color: #4c7cf6;
   flex-shrink: 0;
 }
 
