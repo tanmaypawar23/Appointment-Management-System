@@ -103,27 +103,6 @@ export default function RegisterFrom() {
     setError("");
 
     try {
-      const resUserExist = await fetch("/api/userExists", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email,
-        }),
-      });
-
-      if (!resUserExist.ok) {
-        throw new Error("Unable to check existing user");
-      }
-
-      const { user } = await resUserExist.json();
-
-      if (user) {
-        setError("User already Exist!");
-        return;
-      }
-
       const res = await fetch("/api/register", {
         method: "POST",
         headers: {
@@ -218,7 +197,7 @@ export default function RegisterFrom() {
                 placeholder="••••••"
                 type={showPassword ? "text" : "password"}
                 id="password"
-                autoComplete="current-password"
+                autoComplete="new-password"
                 required
                 fullWidth
                 variant="outlined"
@@ -250,7 +229,7 @@ export default function RegisterFrom() {
                 placeholder="••••••"
                 type={showConfirmPassword ? "text" : "password"}
                 id="confirmPassword"
-                autoComplete="current-password"
+                autoComplete="new-password"
                 required
                 fullWidth
                 variant="outlined"

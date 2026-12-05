@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import connectMongoDB from "@/libs/mongodb";
 import User from "@/models/User";
 import { NextResponse } from "next/server";
@@ -53,6 +54,13 @@ export async function POST(request) {
     ) {
       return NextResponse.json(
         { message: "Password does not meet security requirements." },
+        { status: 400 },
+      );
+    }
+
+    if (phoneNo && !/^\+?[0-9]{7,15}$/.test(phoneNo.trim())) {
+      return NextResponse.json(
+        { message: "Invalid phone number." },
         { status: 400 },
       );
     }
@@ -140,6 +148,13 @@ export async function DELETE(request) {
     if (!id) {
       return NextResponse.json(
         { message: "User ID is required." },
+        { status: 400 },
+      );
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json(
+        { message: "Invalid user ID." },
         { status: 400 },
       );
     }

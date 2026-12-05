@@ -6,7 +6,7 @@ const getUserById = async (id) => {
   try {
     const cookieStore = await cookies();
 
-    const res = await fetch(`http://localhost:3000/api/user/${id}`, {
+    const res = await fetch(`${process.env.NEXTAUTH_URL}/api/user/${id}`, {
       cache: "no-store",
       headers: {
         Cookie: cookieStore.toString(),

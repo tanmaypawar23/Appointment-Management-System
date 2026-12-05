@@ -6,6 +6,9 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 
+const PASSWORD_RULE =
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*(),.?":{}|<>_\-]).{8,}$/;
+
 // Check admin authentication
 async function checkAdmin() {
   const session = await getServerSession(authOptions);
@@ -84,6 +87,13 @@ export async function PUT(request, { params }) {
       return NextResponse.json({ message: "Invalid role." }, { status: 400 });
     }
 
+    if (newPhoneNo && !/^\+?[0-9]{7,15}$/.test(String(newPhoneNo).trim())) {
+      return NextResponse.json(
+        { message: "Invalid phone number." },
+        { status: 400 },
+      );
+    }
+
     await connectMongoDB();
 
     const normalizedEmail = newEmail.trim().toLowerCase();
@@ -112,9 +122,12 @@ export async function PUT(request, { params }) {
     }
 
     if (newPassword) {
-      if (newPassword.length < 8) {
+      if (typeof newPassword !== "string" || !PASSWORD_RULE.test(newPassword)) {
         return NextResponse.json(
-          { message: "Password must contain at least 8 characters." },
+          {
+            message:
+              "Password needs 8+ characters with uppercase, lowercase, number and special character.",
+          },
           { status: 400 },
         );
       }

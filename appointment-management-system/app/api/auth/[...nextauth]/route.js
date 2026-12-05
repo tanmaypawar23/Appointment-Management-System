@@ -11,10 +11,15 @@ export const authOptions = {
       credentials: {},
 
       async authorize(credentials) {
-        const { email, password } = credentials;
+        const email = credentials?.email?.trim().toLowerCase();
+        const password = credentials?.password;
+
+        if (!email || !password) {
+          return null;
+        }
 
         if (
-          email === process.env.ADMIN_EMAIL &&
+          email === process.env.ADMIN_EMAIL?.trim().toLowerCase() &&
           password === process.env.ADMIN_PASSWORD
         ) {
           return {
@@ -53,7 +58,7 @@ export const authOptions = {
   ],
   session: {
     strategy: "jwt",
-    maxAge: 7 * 24 * 60 * 60,
+    maxAge: 24 * 60 * 60,
   },
 
   callbacks: {

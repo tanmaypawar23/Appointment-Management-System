@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 
+const PASSWORD_RULE =
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*(),.?":{}|<>_\-]).{8,}$/;
+
 export default function AddUser() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -27,8 +30,10 @@ export default function AddUser() {
       return;
     }
 
-    if (password.length < 8) {
-      setError("Password must contain at least 8 characters.");
+    if (!PASSWORD_RULE.test(password)) {
+      setError(
+        "Password needs 8+ characters with uppercase, lowercase, number and special character.",
+      );
       return;
     }
 
@@ -88,7 +93,7 @@ export default function AddUser() {
                 htmlFor="first_name"
                 className="block mb-2 text-sm font-semibold text-[#17213B]"
               >
-                First Name <span className="text-red-500">*</span>
+                Full Name <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
@@ -107,12 +112,14 @@ export default function AddUser() {
                 htmlFor="phone"
                 className="block mb-2 text-sm font-semibold text-[#17213B]"
               >
-                Phone Number <span className="text-red-500">*</span>
+                Phone Number
               </label>
               <input
                 type="tel"
                 id="phone"
                 placeholder="Enter phone number"
+                pattern="\+?[0-9]{7,15}"
+                maxLength={16}
                 className="w-full px-4 py-3 text-sm text-gray-800 bg-white border border-gray-300 rounded-lg outline-none transition-all focus:border-[#6C35D8] focus:ring-2 focus:ring-purple-100 placeholder:text-gray-400"
                 onChange={(e) => setPhoneNo(e.target.value)}
                 value={phoneNo}

@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 
+const PASSWORD_RULE =
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*(),.?":{}|<>_\-]).{8,}$/;
+
 export default function EditUserFrom({ id, name, email, phoneNo, role }) {
   const [newName, setNewName] = useState(name ?? "");
   const [newEmail, setNewEmail] = useState(email ?? "");
@@ -28,8 +31,10 @@ export default function EditUserFrom({ id, name, email, phoneNo, role }) {
       return;
     }
 
-    if (newPassword && newPassword.length < 8) {
-      setError("Password must contain at least 8 characters.");
+    if (newPassword && !PASSWORD_RULE.test(newPassword)) {
+      setError(
+        "Password needs 8+ characters with uppercase, lowercase, number and special character.",
+      );
       return;
     }
 
@@ -85,7 +90,7 @@ export default function EditUserFrom({ id, name, email, phoneNo, role }) {
                 htmlFor="first_name"
                 className="block mb-2 text-sm font-semibold text-[#17213B]"
               >
-                First Name <span className="text-red-500">*</span>
+                Full Name <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
@@ -104,14 +109,13 @@ export default function EditUserFrom({ id, name, email, phoneNo, role }) {
                 htmlFor="phone"
                 className="block mb-2 text-sm font-semibold text-[#17213B]"
               >
-                Phone Number <span className="text-red-500">*</span>
+                Phone Number
               </label>
               <input
                 type="tel"
                 id="phone"
                 placeholder="Enter phone number"
                 className="w-full px-4 py-3 text-sm text-gray-800 bg-white border border-gray-300 rounded-lg outline-none transition-all focus:border-[#6C35D8] focus:ring-2 focus:ring-purple-100 placeholder:text-gray-400"
-                required
                 pattern="\+?[0-9]{7,15}"
                 maxLength={16}
                 onChange={(e) => setNewPhoneNo(e.target.value)}

@@ -11,7 +11,7 @@ export default function Footer() {
             <div className={style.logo}>
               <img
                 src="/logo.png"
-                alt="RoomBuddy Logo"
+                alt="AppointEasy Logo"
                 style={{ width: "3rem" }}
               />
 

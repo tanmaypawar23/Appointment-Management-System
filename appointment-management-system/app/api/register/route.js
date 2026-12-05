@@ -7,7 +7,14 @@ export async function POST(req) {
   try {
     const { name, email, password } = await req.json();
 
-    // Required fields
+    if (
+      typeof name !== "string" ||
+      typeof email !== "string" ||
+      typeof password !== "string"
+    ) {
+      return NextResponse.json({ message: "Invalid data." }, { status: 400 });
+    }
+
     if (!name?.trim() || !email?.trim() || !password) {
       return NextResponse.json(
         { message: "All fields are required." },

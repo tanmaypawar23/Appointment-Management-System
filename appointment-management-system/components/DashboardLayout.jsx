@@ -1,6 +1,5 @@
 import NavbarDashboard from "@/components/NavbarDashboard";
 import Sidebar from "@/components/Sidebar";
-import Footer from "@/components/Footer";
 import styles from "../style/DashboardLayout.module.css";
 
 export default function DashboardLayout({ children }) {
