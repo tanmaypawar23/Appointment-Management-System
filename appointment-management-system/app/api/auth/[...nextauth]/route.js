@@ -55,16 +55,26 @@ export const authOptions = {
     strategy: "jwt",
     maxAge: 7 * 24 * 60 * 60,
   },
+
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
       if (user) {
+        token.id = user.id;
         token.role = user.role;
+      }
+
+      // Update displayed session details after profile editing
+      if (trigger === "update" && session?.user) {
+        token.name = session.user.name;
+        token.email = session.user.email;
       }
 
       return token;
     },
+
     async session({ session, token }) {
       if (session.user) {
+        session.user.id = token.id;
         session.user.role = token.role;
       }
 
