@@ -32,6 +32,66 @@ export default async function UserManagement() {
 
   return (
     <>
+      <div className="mb-7">
+        <div className="flex items-center gap-2 mb-2">
+          <div className="w-1 h-7 bg-[#4c7cf6] rounded-full"></div>
+
+          <h2 className="text-2xl font-bold text-[#17213B]">User Management</h2>
+        </div>
+
+        <p className="text-sm text-gray-500 ml-3">
+          Manage, monitor and organize all registered users on your platform.
+        </p>
+      </div>
+
+      {/* Search Section */}
+
+      <section className="w-full mb-5 p-4 bg-white border border-gray-200 rounded-xl shadow-sm">
+        <form className="flex flex-wrap items-center gap-3">
+          {/* User Search */}
+          <label className="flex-1 min-w-[200px] flex items-center gap-3 px-4 py-3 bg-[#f8faff] border border-gray-200 rounded-lg focus-within:border-[#4c7cf6] focus-within:ring-2 focus-within:ring-blue-100 transition-all">
+            <i className="fa-solid fa-magnifying-glass text-[#4c7cf6] text-lg" />
+
+            <span className="flex-1 min-w-0">
+              <small className="block text-[10px] font-bold tracking-wider text-gray-500 mb-1">
+                USER NAME
+              </small>
+
+              <input
+                placeholder="Search user name"
+                className="w-full bg-transparent outline-none text-sm text-[#17213B] placeholder:text-gray-400"
+              />
+            </span>
+          </label>
+
+          {/* Email Search */}
+          <label className="flex-1 min-w-[200px] flex items-center gap-3 px-4 py-3 bg-[#f8faff] border border-gray-200 rounded-lg focus-within:border-[#4c7cf6] focus-within:ring-2 focus-within:ring-blue-100 transition-all">
+            <i className="fa-regular fa-envelope text-[#4c7cf6] text-lg" />
+
+            <span className="flex-1 min-w-0">
+              <small className="block text-[10px] font-bold tracking-wider text-gray-500 mb-1">
+                EMAIL ADDRESS
+              </small>
+
+              <input
+                type="email"
+                placeholder="Search email address"
+                className="w-full bg-transparent outline-none text-sm text-[#17213B] placeholder:text-gray-400"
+              />
+            </span>
+          </label>
+
+          {/* Search Button */}
+          <button
+            className="flex items-center justify-center gap-2 px-7 py-4 bg-[#4c7cf6] hover:bg-[#2f5fd8] text-white font-semibold text-sm rounded-lg transition-all duration-200 hover:shadow-md active:scale-95"
+            type="submit"
+          >
+            Search
+            <i className="fa-solid fa-arrow-right" />
+          </button>
+        </form>
+      </section>
+
       <div className="flex items-center justify-between mb-5">
         <Link
           href="/admin-dashboard/user-mangement/add-user"
