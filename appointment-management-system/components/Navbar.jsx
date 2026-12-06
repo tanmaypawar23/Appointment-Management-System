@@ -30,11 +30,11 @@ export default function Navbar() {
           Dashboard
         </Link>
 
-        <Link href="/" className={styles.navbarMenulink}>
+        <Link href="/about" className={styles.navbarMenulink}>
           About Us
         </Link>
 
-        <Link href="/" className={styles.navbarMenulink}>
+        <Link href="/support" className={styles.navbarMenulink}>
           Support
         </Link>
       </div>

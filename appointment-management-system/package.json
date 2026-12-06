@@ -17,6 +17,7 @@
     "@mui/material": "^9.5.0",
     "@mui/material-nextjs": "^9.5.0",
     "bcryptjs": "^3.0.3",
+    "lucide-react": "^1.88.0",
     "mongoose": "^9.12.3",
     "next": "16.4.6",
     "next-auth": "^4.24.15",

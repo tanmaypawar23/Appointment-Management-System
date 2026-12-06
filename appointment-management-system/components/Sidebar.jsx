@@ -6,7 +6,6 @@ import { useSession, signOut } from "next-auth/react";
 
 import styles from "../style/Sidebar.module.css";
 
-import DehazeIcon from "@mui/icons-material/Dehaze";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import EventIcon from "@mui/icons-material/Event";
 import SettingsIcon from "@mui/icons-material/Settings";
@@ -21,6 +20,7 @@ import HistoryIcon from "@mui/icons-material/History";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import PersonIcon from "@mui/icons-material/Person";
 import LogoutIcon from "@mui/icons-material/Logout";
+import { PanelLeft } from "lucide-react";
 
 export default function Sidebar() {
   const [open, setOpen] = useState(false);
@@ -128,7 +128,7 @@ export default function Sidebar() {
           onClick={() => setOpen(!open)}
           aria-label={open ? "Close sidebar" : "Open sidebar"}
         >
-          {open ? <CloseIcon /> : <DehazeIcon />}
+          {open ? <CloseIcon /> : <PanelLeft size={22} />}
         </button>
 
         {open && <h3>Menu</h3>}

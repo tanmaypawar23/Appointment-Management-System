@@ -73,7 +73,7 @@ export default function Footer() {
             <Link href="/">Home</Link>
             <Link href="/about">About Us</Link>
             <Link href="/support">Support</Link>
-            <Link href="/requests">All Requests</Link>
+            <Link href="/dashboard">Dashboard</Link>
           </div>
 
           {/* Resources */}

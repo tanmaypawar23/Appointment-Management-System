@@ -36,9 +36,10 @@ export default function NavbarDashboard() {
         </div>
         <Tooltip title="LogOut">
           <button
-            className={styles.signup_buttton}
+            className={styles.login_buttton}
             onClick={() => signOut({ callbackUrl: "/login" })}
           >
+            Logout
             <LogoutIcon fontSize="medium" />
           </button>
         </Tooltip>
