@@ -38,31 +38,46 @@ export default function AddDoctor() {
 
   const handelSubmit = async (e) => {
     e.preventDefault();
+
+    // Check required fields
     if (
-      !name ||
-      !email ||
+      !name.trim() ||
+      !email.trim() ||
       !gender ||
       !dateOfBirth ||
       !specialization ||
       !qualification.length ||
-      !experience ||
+      experience === "" ||
       !doctorType ||
-      !hospitalName ||
-      !clinicAddress ||
-      !city ||
-      !state ||
-      !consultationFee ||
-      !appointmentDuration ||
-      !status
+      !hospitalName.trim() ||
+      !clinicAddress.trim() ||
+      !city.trim() ||
+      !state.trim() ||
+      consultationFee === ""
     ) {
-      alert("All feilds are required to filled!");
+      alert("Please fill all required fields!");
       return;
     }
+
+    // Check availability
+    const invalidAvailability = availability.some(
+      (item) =>
+        !item.day ||
+        !item.startTime ||
+        !item.endTime ||
+        item.startTime >= item.endTime,
+    );
+
+    if (invalidAvailability) {
+      alert("Please enter valid doctor availability!");
+      return;
+    }
+
     try {
-      const res = await fetch("http://localhost:3000/api/doctor", {
+      const res = await fetch("/api/doctor", {
         method: "POST",
         headers: {
-          "Content-type": "application/json",
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           name,
@@ -84,15 +99,24 @@ export default function AddDoctor() {
           appointmentDuration: Number(appointmentDuration),
           availability,
           status,
-          joiningDate,
+          joiningDate: joiningDate || undefined,
         }),
       });
-      if (res.ok) {
-        router.push("/admin-dashboard/doctor-management");
-      } else {
-        throw new Error("Failed to created a Docter");
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to create doctor");
       }
-    } catch (error) {}
+
+      alert("Doctor added successfully!");
+
+      router.push("/admin-dashboard/doctor-management");
+      router.refresh();
+    } catch (error) {
+      console.error("Add Doctor Error:", error);
+      alert(error.message || "Something went wrong!");
+    }
   };
 
   const handleAvailabilityChange = (index, field, value) => {
@@ -178,7 +202,6 @@ export default function AddDoctor() {
                   <select
                     className={inputClass}
                     required
-                    defaultValue=""
                     onChange={(e) => setGender(e.target.value)}
                     value={gender}
                   >
@@ -218,7 +241,6 @@ export default function AddDoctor() {
                   </label>
                   <select
                     className={inputClass}
-                    defaultValue=""
                     required
                     onChange={(e) => setSpecialization(e.target.value)}
                     value={specialization}
@@ -243,7 +265,6 @@ export default function AddDoctor() {
                   <label className={labelClass}>Doctor Type {required}</label>
                   <select
                     className={inputClass}
-                    defaultValue=""
                     required
                     onChange={(e) => setDoctorType(e.target.value)}
                     value={doctorType}
@@ -413,7 +434,6 @@ export default function AddDoctor() {
                   </label>
                   <select
                     className={inputClass}
-                    defaultValue="30"
                     onChange={(e) => setAppointmentDuration(e.target.value)}
                     value={appointmentDuration}
                   >
@@ -587,7 +607,6 @@ export default function AddDoctor() {
                   <label className={labelClass}>Account Status</label>
                   <select
                     className={inputClass}
-                    defaultValue="Active"
                     onChange={(e) => setStatus(e.target.value)}
                     value={status}
                   >

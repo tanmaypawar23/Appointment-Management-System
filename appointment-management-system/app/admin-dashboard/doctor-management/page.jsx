@@ -67,26 +67,30 @@ export default async function DocterManagement() {
           </thead>
 
           <tbody>
-            {doctors.map((doctor) => (
+            {doctors.map((doctor, index) => (
               <tr
                 key={doctor._id}
                 className="bg-white border-b hover:bg-gray-50"
               >
-                <td className="px-6 py-4 font-medium">1</td>
+                <td className="px-6 py-4 font-medium">{index + 1}</td>
 
                 <th
                   scope="row"
                   className="px-6 py-4 font-semibold text-[#091534] whitespace-nowrap"
                 >
-                  {doctor.name}
+                  Dr.{doctor.name}
                 </th>
                 <td className="px-6 py-4">{doctor.email}</td>
 
                 <td className="px-6 py-4">{doctor.phoneNo}</td>
 
-                <td className="px-6 py-4"></td>
+                <td className="px-6 py-4">{doctor.role}</td>
 
-                <td className="px-6 py-4">23-07-05</td>
+                <td className="px-6 py-4">
+                  {doctor.joiningDate
+                    ? new Date(doctor.joiningDate).toLocaleDateString("en-IN")
+                    : "N/A"}
+                </td>
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">
                     <Link

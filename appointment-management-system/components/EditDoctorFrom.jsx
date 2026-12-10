@@ -3,91 +3,118 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function EditDoctorFrom({
-  name,
-  profileImage,
-  email,
-  phoneNo,
-  gender,
-  dateOfBirth,
-  specialization,
-  qualification,
-  experience,
-  doctorType,
-  hospitalName,
-  clinicAddress,
-  city,
-  state,
-  consultationFee,
-  followUpFee,
-  appointmentDuration,
-  availability,
-  status,
-  joiningDate,
-}) {
-  const [name, setName] = useState(name);
-  const [profileImage, setProfileImage] = useState(profileImage);
-  const [email, setEmail] = useState(email);
-  const [phoneNo, setPhoneNo] = useState(phoneNo);
-  const [gender, setGender] = useState(gender);
-  const [dateOfBirth, setDateOfBirth] = useState(dateOfBirth);
-  const [specialization, setSpecialization] = useState(specialization);
-  const [qualification, setQualification] = useState(qualification);
-  const [experience, setExperience] = useState(experience);
-  const [doctorType, setDoctorType] = useState(doctorType);
-  const [hospitalName, setHospitalName] = useState(hospitalName);
-  const [clinicAddress, setClinicAddress] = useState(clinicAddress);
-  const [city, setCity] = useState(city);
-  const [state, setState] = useState(state);
-  const [consultationFee, setConsultationFee] = useState(consultationFee);
-  const [followUpFee, setFollowUpFee] = useState(followUpFee);
-  const [appointmentDuration, setAppointmentDuration] =
-    useState(appointmentDuration);
-  const [availability, setAvailability] = useState(availability);
-  const [status, setStatus] = useState(status);
-  const [joiningDate, setJoiningDate] = useState(joiningDate);
+export default function EditDoctorFrom({ id, doctor }) {
+  const [name, setName] = useState(doctor.name || "");
+  const [profileImage, setProfileImage] = useState(doctor.profileImage || "");
+  const [email, setEmail] = useState(doctor.email || "");
+  const [phoneNo, setPhoneNo] = useState(doctor.phoneNo || "");
+  const [gender, setGender] = useState(doctor.gender || "");
+
+  const [dateOfBirth, setDateOfBirth] = useState(
+    doctor.dateOfBirth
+      ? new Date(doctor.dateOfBirth).toISOString().split("T")[0]
+      : "",
+  );
+
+  const [specialization, setSpecialization] = useState(
+    doctor.specialization || "",
+  );
+
+  const [qualification, setQualification] = useState(
+    doctor.qualification || [],
+  );
+
+  const [experience, setExperience] = useState(String(doctor.experience ?? ""));
+
+  const [doctorType, setDoctorType] = useState(doctor.doctorType || "");
+
+  const [hospitalName, setHospitalName] = useState(doctor.hospitalName || "");
+
+  const [clinicAddress, setClinicAddress] = useState(
+    doctor.clinicAddress || "",
+  );
+
+  const [city, setCity] = useState(doctor.city || "");
+  const [state, setState] = useState(doctor.state || "");
+
+  const [consultationFee, setConsultationFee] = useState(
+    String(doctor.consultationFee ?? ""),
+  );
+
+  const [followUpFee, setFollowUpFee] = useState(
+    String(doctor.followUpFee ?? 0),
+  );
+
+  const [appointmentDuration, setAppointmentDuration] = useState(
+    String(doctor.appointmentDuration ?? 30),
+  );
+
+  const [availability, setAvailability] = useState(doctor.availability || []);
+
+  const [status, setStatus] = useState(doctor.status || "Active");
+
+  const [joiningDate, setJoiningDate] = useState(
+    doctor.joiningDate
+      ? new Date(doctor.joiningDate).toISOString().split("T")[0]
+      : "",
+  );
 
   const router = useRouter();
 
   const handelSubmit = async (e) => {
     e.preventDefault();
+
     try {
-      const res = await fetch(`http://localhost:3000/api/doctor/${id}`, {
+      const res = await fetch(`/api/doctor/${id}`, {
         method: "PUT",
         headers: {
-          "Content-type": "application/json",
+          "Content-Type": "application/json",
         },
+
         body: JSON.stringify({
-          newName,
-          newProfileImage,
-          newEmail,
-          newPhoneNo,
-          newGender,
-          newDateOfBirth,
-          newSpecialization,
-          newQualification,
-          newExperience,
-          newDoctorType,
-          newHospitalName,
-          newClinicAddress,
-          newCity,
-          newState,
-          newConsultationFee,
-          newFollowUpFee,
-          newAppointmentDuration,
-          newAvailability,
-          newStatus,
-          newJoiningDate,
+          name,
+          profileImage,
+          email,
+          phoneNo,
+          gender,
+          dateOfBirth,
+          specialization,
+          qualification,
+          experience: Number(experience),
+          doctorType,
+          hospitalName,
+          clinicAddress,
+          city,
+          state,
+          consultationFee: Number(consultationFee),
+          followUpFee: Number(followUpFee || 0),
+          appointmentDuration: Number(appointmentDuration),
+          availability,
+          status,
+          joiningDate: joiningDate || undefined,
         }),
       });
 
-      if (res.ok) {
-        throw new Error("Failed to update topic");
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to update doctor");
       }
-      router.push("/");
+
+      alert("Doctor updated successfully!");
+
+      router.push("/admin-dashboard/doctor-management");
+      router.refresh();
     } catch (error) {
-      console.log(error);
+      console.error("Update Doctor Error:", error);
+      alert(error.message || "Something went wrong!");
     }
+  };
+
+  const handleAvailabilityChange = (index, field, value) => {
+    setAvailability((prev) =>
+      prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)),
+    );
   };
 
   const inputClass =
@@ -100,9 +127,7 @@ export default function EditDoctorFrom({
         <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
           {/* Header */}
           <div className="px-6 py-5 border-b border-gray-200 bg-gray-50">
-            <h1 className="text-2xl font-bold text-[#091534]">
-              Add New Doctor
-            </h1>
+            <h1 className="text-2xl font-bold text-[#091534]">Edit Doctor</h1>
             <p className="text-sm text-gray-500 mt-1">
               Enter doctor personal, professional and consultation details.
             </p>
@@ -167,7 +192,6 @@ export default function EditDoctorFrom({
                   <select
                     className={inputClass}
                     required
-                    defaultValue=""
                     onChange={(e) => setGender(e.target.value)}
                     value={gender}
                   >
@@ -207,7 +231,6 @@ export default function EditDoctorFrom({
                   </label>
                   <select
                     className={inputClass}
-                    defaultValue=""
                     required
                     onChange={(e) => setSpecialization(e.target.value)}
                     value={specialization}
@@ -232,7 +255,6 @@ export default function EditDoctorFrom({
                   <label className={labelClass}>Doctor Type {required}</label>
                   <select
                     className={inputClass}
-                    defaultValue=""
                     required
                     onChange={(e) => setDoctorType(e.target.value)}
                     value={doctorType}
@@ -402,7 +424,6 @@ export default function EditDoctorFrom({
                   </label>
                   <select
                     className={inputClass}
-                    defaultValue="30"
                     onChange={(e) => setAppointmentDuration(e.target.value)}
                     value={appointmentDuration}
                   >
@@ -576,7 +597,6 @@ export default function EditDoctorFrom({
                   <label className={labelClass}>Account Status</label>
                   <select
                     className={inputClass}
-                    defaultValue="Active"
                     onChange={(e) => setStatus(e.target.value)}
                     value={status}
                   >
@@ -612,7 +632,7 @@ export default function EditDoctorFrom({
                 type="submit"
                 className="px-7 py-3 text-sm font-semibold text-white bg-[#4c7cf6] hover:bg-[#2f5fd8] rounded-lg shadow-sm focus:ring-4 focus:ring-[#c9d8fd] transition-all"
               >
-                Add Doctor
+                Update Doctor
               </button>
             </div>
           </form>

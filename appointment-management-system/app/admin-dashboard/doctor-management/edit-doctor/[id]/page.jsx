@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import EditDoctorFrom from "@/components/EditDoctorFrom";
 
 const getDoctorById = async (id) => {
@@ -5,61 +6,28 @@ const getDoctorById = async (id) => {
     const res = await fetch(`http://localhost:3000/api/doctor/${id}`, {
       cache: "no-store",
     });
+
     if (!res.ok) {
-      throw new Error("Failed to fetch topic");
+      return null;
     }
-    return res.json();
-  } catch (error) {}
+
+    const data = await res.json();
+
+    return data.doctor;
+  } catch (error) {
+    console.error("Fetch Doctor Error:", error);
+    return null;
+  }
 };
 
-export default async function EditTopic({ params }) {
+export default async function EditDoctorPage({ params }) {
   const { id } = await params;
-  const { doctor } = await getDoctorById(id);
-  const {
-    name,
-    profileImage,
-    email,
-    phoneNo,
-    gender,
-    dateOfBirth,
-    specialization,
-    qualification,
-    experience,
-    doctorType,
-    hospitalName,
-    clinicAddress,
-    city,
-    state,
-    consultationFee,
-    followUpFee,
-    appointmentDuration,
-    availability,
-    status,
-    joiningDate,
-  } = doctor;
-  console.log("id-->", id);
-  return (
-    <EditDoctorFrom
-      name={name}
-      profileImage={profileImage}
-      email={email}
-      phoneNo={phoneNo}
-      gender={gender}
-      dateOfBirth={dateOfBirth}
-      specialization={specialization}
-      qualification={qualification}
-      experience={experience}
-      doctorType={doctorType}
-      hospitalName={hospitalName}
-      clinicAddress={clinicAddress}
-      city={city}
-      state={state}
-      consultationFee={consultationFee}
-      followUpFee={followUpFee}
-      appointmentDuration={appointmentDuration}
-      availability={availability}
-      status={status}
-      joiningDate={joiningDate}
-    />
-  );
+
+  const doctor = await getDoctorById(id);
+
+  if (!doctor) {
+    notFound();
+  }
+
+  return <EditDoctorFrom id={id} doctor={doctor} />;
 }
