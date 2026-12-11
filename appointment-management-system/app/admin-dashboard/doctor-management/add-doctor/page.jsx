@@ -125,6 +125,23 @@ export default function AddDoctor() {
     );
   };
 
+  const addSchedule = () => {
+    setAvailability((prev) => [
+      ...prev,
+      {
+        day: "",
+        startTime: "",
+        endTime: "",
+        breakStartTime: "",
+        breakEndTime: "",
+        isAvailable: true,
+      },
+    ]);
+  };
+  const removeSchedule = (index) => {
+    setAvailability((prev) => prev.filter((item, i) => i !== index));
+  };
+
   const inputClass =
     "w-full px-4 py-3 text-sm text-gray-800 bg-white border border-gray-300 rounded-lg outline-none transition-all focus:border-[#4c7cf6] focus:ring-2 focus:ring-[#dbe6ff] placeholder:text-gray-400";
   const labelClass = "block mb-2 text-sm font-semibold text-[#091534]";
@@ -458,16 +475,35 @@ export default function AddDoctor() {
                 Add the doctor's weekly working schedule.
               </p>
 
+              <div className="flex justify-end mb-4">
+                <button
+                  type="button"
+                  onClick={addSchedule}
+                  className="px-5 py-2.5 bg-[#4c7cf6] text-white rounded-lg hover:bg-[#2f5fd8]"
+                >
+                  + Add Schedule
+                </button>
+              </div>
+
               <div className="space-y-5">
                 {availability.map((item, index) => (
                   <div
                     key={index}
                     className="p-5 border border-gray-200 rounded-xl bg-gray-50"
                   >
-                    <h3 className="font-semibold text-[#091534] mb-4">
-                      Schedule {index + 1}
-                    </h3>
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="font-semibold text-[#091534]">
+                        Schedule {index + 1}
+                      </h3>
 
+                      <button
+                        type="button"
+                        onClick={() => removeSchedule(index)}
+                        className="px-3 py-1.5 text-sm text-red-600 border border-red-300 rounded-lg hover:bg-red-50"
+                      >
+                        Remove
+                      </button>
+                    </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                       {/* Day */}
                       <div>

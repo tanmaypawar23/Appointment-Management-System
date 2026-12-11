@@ -49,7 +49,20 @@ export default function EditDoctorFrom({ id, doctor }) {
     String(doctor.appointmentDuration ?? 30),
   );
 
-  const [availability, setAvailability] = useState(doctor.availability || []);
+  const [availability, setAvailability] = useState(
+    doctor.availability?.length
+      ? doctor.availability
+      : [
+          {
+            day: "",
+            startTime: "",
+            endTime: "",
+            breakStartTime: "",
+            breakEndTime: "",
+            isAvailable: true,
+          },
+        ],
+  );
 
   const [status, setStatus] = useState(doctor.status || "Active");
 
@@ -63,6 +76,23 @@ export default function EditDoctorFrom({ id, doctor }) {
 
   const handelSubmit = async (e) => {
     e.preventDefault();
+    if (availability.length === 0) {
+      alert("Please add at least one doctor schedule!");
+      return;
+    }
+
+    const invalidAvailability = availability.some(
+      (item) =>
+        !item.day ||
+        !item.startTime ||
+        !item.endTime ||
+        item.startTime >= item.endTime,
+    );
+
+    if (invalidAvailability) {
+      alert("Please enter valid doctor availability!");
+      return;
+    }
 
     try {
       const res = await fetch(`/api/doctor/${id}`, {
@@ -115,6 +145,25 @@ export default function EditDoctorFrom({ id, doctor }) {
     setAvailability((prev) =>
       prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)),
     );
+  };
+  // Add New Schedule
+  const addSchedule = () => {
+    setAvailability((prev) => [
+      ...prev,
+      {
+        day: "",
+        startTime: "",
+        endTime: "",
+        breakStartTime: "",
+        breakEndTime: "",
+        isAvailable: true,
+      },
+    ]);
+  };
+
+  // Remove Schedule
+  const removeSchedule = (index) => {
+    setAvailability((prev) => prev.filter((item, i) => i !== index));
   };
 
   const inputClass =
@@ -447,16 +496,34 @@ export default function EditDoctorFrom({ id, doctor }) {
               <p className="text-sm text-gray-500 mb-5">
                 Add the doctor's weekly working schedule.
               </p>
-
+              <div className="flex justify-end mb-4">
+                <button
+                  type="button"
+                  onClick={addSchedule}
+                  className="px-5 py-2.5 bg-[#4c7cf6] text-white rounded-lg hover:bg-[#2f5fd8]"
+                >
+                  + Add Schedule
+                </button>
+              </div>
               <div className="space-y-5">
                 {availability.map((item, index) => (
                   <div
                     key={index}
                     className="p-5 border border-gray-200 rounded-xl bg-gray-50"
                   >
-                    <h3 className="font-semibold text-[#091534] mb-4">
-                      Schedule {index + 1}
-                    </h3>
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="font-semibold text-[#091534]">
+                        Schedule {index + 1}
+                      </h3>
+
+                      <button
+                        type="button"
+                        onClick={() => removeSchedule(index)}
+                        className="px-3 py-1.5 text-sm text-red-600 border border-red-300 rounded-lg hover:bg-red-50"
+                      >
+                        Remove
+                      </button>
+                    </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                       {/* Day */}
