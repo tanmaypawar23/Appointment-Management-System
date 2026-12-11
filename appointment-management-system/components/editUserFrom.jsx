@@ -144,7 +144,7 @@ export default function EditUserFrom({ id, name, email, phoneNo, role }) {
           </div>
 
           {/* Password */}
-          <div className="mb-6">
+          {/* <div className="mb-6">
             <label
               htmlFor="password"
               className="block mb-2 text-sm font-semibold text-[#091534]"
@@ -173,7 +173,7 @@ export default function EditUserFrom({ id, name, email, phoneNo, role }) {
             </div>
           </div>
 
-          {/* Confirm Password */}
+          
           <div className="mb-8">
             <label
               htmlFor="confirm_password"
@@ -207,7 +207,7 @@ export default function EditUserFrom({ id, name, email, phoneNo, role }) {
                 )}
               </button>
             </div>
-          </div>
+          </div> */}
           {error && <p className="text-red-600 text-sm mb-4">{error}</p>}
 
           {/* Buttons */}

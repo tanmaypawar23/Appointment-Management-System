@@ -8,16 +8,9 @@ import styles from "../style/Sidebar.module.css";
 
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import EventIcon from "@mui/icons-material/Event";
-import SettingsIcon from "@mui/icons-material/Settings";
 import CloseIcon from "@mui/icons-material/Close";
 import GroupIcon from "@mui/icons-material/Group";
-import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
-import QueryStatsIcon from "@mui/icons-material/QueryStats";
-import InsertCommentIcon from "@mui/icons-material/InsertComment";
-
-import AddCircleIcon from "@mui/icons-material/AddCircle";
-import HistoryIcon from "@mui/icons-material/History";
-import NotificationsIcon from "@mui/icons-material/Notifications";
+import MedicalServicesIcon from "@mui/icons-material/MedicalServices";
 import PersonIcon from "@mui/icons-material/Person";
 import LogoutIcon from "@mui/icons-material/Logout";
 import { PanelLeft } from "lucide-react";
@@ -48,29 +41,9 @@ export default function Sidebar() {
       icon: <GroupIcon />,
     },
     {
-      name: "Manage Appointment",
-      href: "/dashboard",
-      icon: <EventIcon />,
-    },
-    {
-      name: "Availability Management",
-      href: "/dashboard",
-      icon: <CalendarMonthIcon />,
-    },
-    {
-      name: "Reports & Analytics",
-      href: "/dashboard",
-      icon: <QueryStatsIcon />,
-    },
-    {
-      name: "Reviews & Feedback",
-      href: "/dashboard",
-      icon: <InsertCommentIcon />,
-    },
-    {
-      name: "Settings",
-      href: "/admin-dashboard/settings",
-      icon: <SettingsIcon />,
+      name: "Manage Doctor",
+      href: "/admin-dashboard/doctor-management",
+      icon: <MedicalServicesIcon />,
     },
   ];
 
@@ -86,29 +59,9 @@ export default function Sidebar() {
       icon: <PersonIcon />,
     },
     {
-      name: "Book Appointment",
-      href: "/book-appointment",
-      icon: <AddCircleIcon />,
-    },
-    {
       name: "My Appointments",
       href: "/my-appointments",
       icon: <EventIcon />,
-    },
-    {
-      name: "Appointment History",
-      href: "/appointment-history",
-      icon: <HistoryIcon />,
-    },
-    {
-      name: "Notifications",
-      href: "/notifications",
-      icon: <NotificationsIcon />,
-    },
-    {
-      name: "Settings",
-      href: "/settings",
-      icon: <SettingsIcon />,
     },
   ];
 
