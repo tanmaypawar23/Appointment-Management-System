@@ -78,7 +78,7 @@ export default async function DocterManagement() {
                   scope="row"
                   className="px-6 py-4 font-semibold text-[#091534] whitespace-nowrap"
                 >
-                  Dr.{doctor.name}
+                  Dr. {doctor.name}
                 </th>
                 <td className="px-6 py-4">{doctor.email}</td>
 
@@ -96,6 +96,7 @@ export default async function DocterManagement() {
                     <Link
                       href={`/admin-dashboard/doctor-management/${doctor._id}`}
                       className="text-[#4c7cf6] hover:text-[#2f5fd8]"
+                      title="View Doctor Details"
                     >
                       <VisibilityIcon />
                     </Link>
