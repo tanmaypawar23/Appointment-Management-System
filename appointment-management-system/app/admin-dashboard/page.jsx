@@ -2,6 +2,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import connectMongoDB from "@/libs/mongodb";
 import User from "@/models/User";
+import Doctor from "@/models/Doctor";
 
 import Link from "next/link";
 import styles from "@/style/AdminDashboard.module.css";
@@ -21,17 +22,20 @@ export default async function AdminDashboard() {
   await connectMongoDB();
 
   // 3. Fetch user statistics
-  const [totalUsers, normalUsers, adminUsers, recentUsers] = await Promise.all([
-    User.countDocuments(),
-    User.countDocuments({ role: "user" }),
-    User.countDocuments({ role: "admin" }),
+  const [totalUsers, normalUsers, totalDoctors, recentUsers] =
+    await Promise.all([
+      User.countDocuments(),
 
-    User.find()
-      .select("name email role createdAt")
-      .sort({ createdAt: -1 })
-      .limit(5)
-      .lean(),
-  ]);
+      User.countDocuments({ role: "user" }),
+
+      Doctor.countDocuments(),
+
+      User.find()
+        .select("name email role createdAt")
+        .sort({ createdAt: -1 })
+        .limit(5)
+        .lean(),
+    ]);
 
   // 4. Format date
   const currentDate = new Date().toLocaleDateString("en-IN", {
@@ -109,32 +113,23 @@ export default async function AdminDashboard() {
           <p>Total Appointment</p>
         </div>
 
-        {/* ADMIN USERS */}
+        {/* TOTAL DOCTORS */}
 
         <div className={styles.statCard}>
           <div className={styles.statTop}>
             <div className={`${styles.statIcon} ${styles.purpleIcon}`}>
               <AdminPanelSettingsIcon />
             </div>
+
             <h4>Total Doctor</h4>
           </div>
 
-          <h3>{adminUsers}</h3>
+          <h3>{totalDoctors}</h3>
+
           <p>Total Doctor in Database</p>
         </div>
 
         {/* RECENT REGISTRATIONS */}
-
-        <div className={styles.statCard}>
-          <div className={styles.statTop}>
-            <div className={`${styles.statIcon} ${styles.orangeIcon}`}>
-              <PersonAddAlt1Icon />
-            </div>
-          </div>
-
-          <h3>{recentUsers.length}</h3>
-          <p>Recent Registrations (Latest 5)</p>
-        </div>
       </section>
 
       {/* RECENT USERS SECTION */}
