@@ -11,6 +11,7 @@ import {
   Stethoscope,
   IndianRupee,
   RefreshCw,
+  Eye,
 } from "lucide-react";
 
 import styles from "@/style/MyAppointments.module.css";
@@ -358,7 +359,21 @@ export default function MyAppointments() {
 
                   <span>Payment Method: {appointment.paymentMethod}</span>
                 </div>
+                {/* View Details Button */}
 
+                <div className={styles.actionSection}>
+                  <button
+                    className={styles.detailsButton}
+                    onClick={() =>
+                      router.push(
+                        `/dashboard/my-appointments/${appointment._id}`,
+                      )
+                    }
+                  >
+                    <Eye size={18} />
+                    View Details
+                  </button>
+                </div>
                 {/* Cancel Appointment Button */}
 
                 {appointment.status === "Pending" && (
