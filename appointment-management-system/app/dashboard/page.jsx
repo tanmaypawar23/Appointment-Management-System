@@ -84,7 +84,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <Link href="/book-appointment" className={styles.bookButton}>
+        <Link href="/dashboard/book-appointment" className={styles.bookButton}>
           <CalendarPlus size={19} />
           Book Appointment
           <ArrowRight size={17} />

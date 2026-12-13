@@ -59,6 +59,11 @@ export default function Sidebar() {
       icon: <PersonIcon />,
     },
     {
+      name: "Book Appointment",
+      href: "/dashboard/book-appointment",
+      icon: <EventIcon />,
+    },
+    {
       name: "My Appointments",
       href: "/my-appointments",
       icon: <EventIcon />,
