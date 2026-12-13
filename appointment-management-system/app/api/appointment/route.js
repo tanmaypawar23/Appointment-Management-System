@@ -384,3 +384,114 @@ export async function GET(request) {
     );
   }
 }
+
+export async function PATCH(request) {
+  try {
+    // Step 1: Check logged-in user
+    const session = await getServerSession(authOptions);
+
+    if (!session || !session.user) {
+      return NextResponse.json(
+        { message: "Please login first" },
+        { status: 401 },
+      );
+    }
+
+    // Step 2: Only patients can cancel appointments
+    if (session.user.role !== "user") {
+      return NextResponse.json(
+        { message: "Only patients can cancel appointments" },
+        { status: 403 },
+      );
+    }
+
+    // Step 3: Get appointment ID from URL
+    const { searchParams } = new URL(request.url);
+
+    const appointmentId = searchParams.get("id");
+
+    // Step 4: Validate appointment ID
+    if (!appointmentId || !mongoose.Types.ObjectId.isValid(appointmentId)) {
+      return NextResponse.json(
+        { message: "Invalid appointment ID" },
+        { status: 400 },
+      );
+    }
+
+    // Step 5: Get cancellation reason
+    const body = await request.json();
+
+    const cancellationReason = body.cancellationReason || "";
+
+    // Step 6: Connect MongoDB
+    await connectMongoDB();
+
+    // Step 7: Find appointment belonging to logged-in patient
+    const appointment = await Appointment.findOne({
+      _id: appointmentId,
+      patientId: session.user.id,
+    });
+
+    if (!appointment) {
+      return NextResponse.json(
+        { message: "Appointment not found" },
+        { status: 404 },
+      );
+    }
+
+    // Step 8: Check appointment status
+    if (appointment.status !== "Pending") {
+      return NextResponse.json(
+        {
+          message: "Only pending appointments can be cancelled",
+        },
+        { status: 400 },
+      );
+    }
+
+    // Step 9: Update appointment status
+    const updatedAppointment = await Appointment.findOneAndUpdate(
+      {
+        _id: appointmentId,
+        patientId: session.user.id,
+        status: "Pending",
+      },
+      {
+        $set: {
+          status: "Cancelled",
+          cancellationReason: cancellationReason.trim(),
+        },
+      },
+      {
+        new: true,
+        runValidators: true,
+      },
+    );
+
+    // Step 10: Handle appointment changed during cancellation
+    if (!updatedAppointment) {
+      return NextResponse.json(
+        {
+          message: "Appointment status changed. Please refresh and try again.",
+        },
+        { status: 409 },
+      );
+    }
+
+    // Step 11: Return success response
+    return NextResponse.json(
+      {
+        message: "Appointment cancelled successfully",
+        appointment: updatedAppointment,
+      },
+      { status: 200 },
+    );
+  } catch (error) {
+    console.error("Cancel Appointment Error:", error);
+
+    return NextResponse.json(
+      { message: "Failed to cancel appointment" },
+      { status: 500 },
+    );
+  }
+}

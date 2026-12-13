@@ -29,6 +29,12 @@ export default function MyAppointments() {
   // Store error message
   const [error, setError] = useState("");
 
+  // Store which appointment is being cancelled
+  const [cancelingId, setCancelingId] = useState(null);
+
+  // Store cancellation error
+  const [cancelError, setCancelError] = useState("");
+
   // Fetch appointments from backend
   useEffect(() => {
     if (status === "loading") return;
@@ -70,6 +76,69 @@ export default function MyAppointments() {
 
     fetchAppointments();
   }, [status, session, router]);
+
+  // Cancel appointment function
+  const cancelAppointment = async (appointmentId) => {
+    // Step 1: Ask for confirmation
+    const confirmed = window.confirm(
+      "Are you sure you want to cancel this appointment?",
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      // Step 2: Show loading state
+      setCancelingId(appointmentId);
+
+      setCancelError("");
+
+      // Step 3: Call PATCH API
+      const res = await fetch(`/api/appointment?id=${appointmentId}`, {
+        method: "PATCH",
+
+        headers: {
+          "Content-Type": "application/json",
+        },
+
+        body: JSON.stringify({
+          cancellationReason: "Cancelled by patient",
+        }),
+      });
+
+      // Step 4: Get response
+      const data = await res.json();
+
+      // Step 5: Check API response
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to cancel appointment");
+      }
+
+      // Step 6: Update frontend appointment state
+      setAppointments((previousAppointments) =>
+        previousAppointments.map((appointment) =>
+          appointment._id === appointmentId
+            ? {
+                ...appointment,
+                status: "Cancelled",
+                cancellationReason: "Cancelled by patient",
+              }
+            : appointment,
+        ),
+      );
+
+      // Step 7: Show success message
+      alert("Appointment cancelled successfully!");
+    } catch (error) {
+      console.log("Cancel Appointment Error:", error);
+
+      setCancelError(error.message);
+    } finally {
+      // Step 8: Remove loading state
+      setCancelingId(null);
+    }
+  };
 
   // Format appointment date
   const formatDate = (date) => {
@@ -289,6 +358,22 @@ export default function MyAppointments() {
 
                   <span>Payment Method: {appointment.paymentMethod}</span>
                 </div>
+
+                {/* Cancel Appointment Button */}
+
+                {appointment.status === "Pending" && (
+                  <div className={styles.cancelSection}>
+                    <button
+                      className={styles.cancelButton}
+                      onClick={() => cancelAppointment(appointment._id)}
+                      disabled={cancelingId === appointment._id}
+                    >
+                      {cancelingId === appointment._id
+                        ? "Cancelling..."
+                        : "Cancel Appointment"}
+                    </button>
+                  </div>
+                )}
               </div>
             );
           })}
