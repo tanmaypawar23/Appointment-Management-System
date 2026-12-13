@@ -18,6 +18,11 @@ const doctorSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
+    password: {
+      type: String,
+      required: true,
+      select: false,
+    },
     phoneNo: {
       type: String,
       trim: true,

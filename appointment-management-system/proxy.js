@@ -5,13 +5,22 @@ const authMiddleware = withAuth({
     authorized: ({ token, req }) => {
       const pathname = req.nextUrl.pathname;
 
-      // Only admin can access admin dashboard
+      // Admin Dashboard
       if (pathname.startsWith("/admin-dashboard")) {
         return token?.role === "admin";
       }
 
-      // Logged-in users can access normal dashboard
-      return !!token;
+      // Doctor Dashboard
+      if (pathname.startsWith("/doctor-dashboard")) {
+        return token?.role === "doctor";
+      }
+
+      // Patient Dashboard
+      if (pathname.startsWith("/dashboard")) {
+        return token?.role === "user";
+      }
+
+      return false;
     },
   },
 

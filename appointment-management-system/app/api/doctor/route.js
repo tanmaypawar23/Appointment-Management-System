@@ -1,19 +1,85 @@
 import connectMongoDB from "@/libs/mongodb";
 import Doctor from "@/models/Doctor";
+import User from "@/models/User";
 import { NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 
 export async function POST(request) {
   try {
+    // Step 1: Check admin login
+    const session = await getServerSession(authOptions);
+
+    if (!session || session.user.role !== "admin") {
+      return NextResponse.json(
+        { message: "Only admin can create doctor accounts" },
+        { status: 403 },
+      );
+    }
+
+    // Step 2: Get form data
     const body = await request.json();
+
+    const { name, email, password, ...doctorDetails } = body;
+
+    // Step 3: Validate email and password
+    const normalizedEmail = email?.trim().toLowerCase();
+
+    if (!name?.trim() || !normalizedEmail || !password) {
+      return NextResponse.json(
+        { message: "Name, email and password are required" },
+        { status: 400 },
+      );
+    }
+
+    if (typeof password !== "string" || password.length < 8) {
+      return NextResponse.json(
+        { message: "Password must contain at least 8 characters" },
+        { status: 400 },
+      );
+    }
 
     await connectMongoDB();
 
-    const doctor = await Doctor.create(body);
+    // Step 4: Check duplicate email in both collections
+    const existingDoctor = await Doctor.findOne({
+      email: normalizedEmail,
+    });
 
+    const existingUser = await User.findOne({
+      email: normalizedEmail,
+    });
+
+    if (existingDoctor || existingUser) {
+      return NextResponse.json(
+        { message: "Email already exists!" },
+        { status: 409 },
+      );
+    }
+
+    // Step 5: Hash password
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // Step 6: Create doctor account
+    const doctor = await Doctor.create({
+      ...doctorDetails,
+      name: name.trim(),
+      email: normalizedEmail,
+      password: hashedPassword,
+      role: "doctor",
+    });
+
+    // Step 7: Remove password from response
+    const doctorData = doctor.toObject();
+
+    delete doctorData.password;
+
+    // Step 8: Return response
     return NextResponse.json(
       {
         message: "Doctor Created Successfully",
-        doctor,
+        doctor: doctorData,
       },
       { status: 201 },
     );

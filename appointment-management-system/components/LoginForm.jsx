@@ -79,7 +79,9 @@ export default function LoginForm() {
 
         if (session?.user?.role === "admin") {
           router.replace("/admin-dashboard");
-        } else {
+        } else if (session?.user?.role === "doctor") {
+          router.replace("/doctor-dashboard");
+        } else if (session?.user?.role === "user") {
           router.replace("/dashboard");
         }
 
