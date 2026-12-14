@@ -88,6 +88,11 @@ const appointmentSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    rejectionReason: {
+      type: String,
+      default: "",
+      trim: true,
+    },
   },
   { timestamps: true },
 );

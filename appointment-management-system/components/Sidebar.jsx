@@ -78,7 +78,7 @@ export default function Sidebar() {
     },
     {
       name: "Manage Appointments",
-      href: "/doctor-dashboard/my-appointments",
+      href: "/doctor-dashboard/manage-appointments",
       icon: <EventIcon />,
     },
     {

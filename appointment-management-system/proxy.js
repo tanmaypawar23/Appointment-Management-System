@@ -34,5 +34,9 @@ export function proxy(request, event) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/admin-dashboard/:path*"],
+  matcher: [
+    "/dashboard/:path*",
+    "/admin-dashboard/:path*",
+    "/doctor-dashboard/:path*",
+  ],
 };
