@@ -222,6 +222,8 @@ export default function DoctorDetails() {
 function BookingForm({ doctor }) {
   const [appointmentDate, setAppointmentDate] = useState("");
   const [startTime, setStartTime] = useState("");
+  const [slots, setSlots] = useState([]);
+  const [slotsLoading, setSlotsLoading] = useState(false);
   const [appointmentType, setAppointmentType] = useState("New");
   const [reason, setReason] = useState("");
   const [symptoms, setSymptoms] = useState("");
@@ -232,6 +234,41 @@ function BookingForm({ doctor }) {
 
   // Get today's date in YYYY-MM-DD format
   const today = new Date().toLocaleDateString("en-CA");
+
+  // Fetch available slots whenever appointment date changes
+  useEffect(() => {
+    const getAvailableSlots = async () => {
+      // Clear previously selected time
+      setStartTime("");
+      setSlots([]);
+
+      if (!appointmentDate) return;
+
+      setSlotsLoading(true);
+
+      try {
+        const res = await fetch(
+          `/api/appointment/slots?doctorId=${doctor._id}&date=${appointmentDate}`,
+        );
+
+        const data = await res.json();
+
+        if (res.ok) {
+          setSlots(data.slots || []);
+        } else {
+          setSlots([]);
+          console.log(data.message);
+        }
+      } catch (error) {
+        console.log("Error fetching slots:", error);
+        setSlots([]);
+      } finally {
+        setSlotsLoading(false);
+      }
+    };
+
+    getAvailableSlots();
+  }, [appointmentDate, doctor._id]);
 
   const bookAppointment = async (e) => {
     e.preventDefault();
@@ -311,22 +348,62 @@ function BookingForm({ doctor }) {
           />
         </div>
 
-        {/* Appointment Time */}
+        {/* Available Appointment Time Slots */}
         <div>
-          <label className="block font-medium mb-2">Appointment Time *</label>
+          <label className="block font-medium mb-3">
+            Select Appointment Time *
+          </label>
 
-          <input
-            type="time"
-            required
-            value={startTime}
-            onChange={(e) => setStartTime(e.target.value)}
-            className="w-full border rounded-lg p-3 outline-none focus:border-[#4c7cf6]"
-          />
+          {/* Loading */}
+          {slotsLoading ? (
+            <p className="text-gray-500">Loading available slots...</p>
+          ) : !appointmentDate ? (
+            <p className="text-gray-500">
+              Please select appointment date first.
+            </p>
+          ) : slots.length === 0 ? (
+            <p className="text-red-500">
+              No available slots for this date. Please select another date.
+            </p>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+              {slots.map((slot) => {
+                const isSelected = startTime === slot.startTime;
 
-          <p className="text-xs text-gray-500 mt-2">
-            Duration: {doctor.appointmentDuration} minutes. Select a time within
-            the doctor's available hours.
+                return (
+                  <button
+                    key={slot.startTime}
+                    type="button"
+                    onClick={() => setStartTime(slot.startTime)}
+                    className={`border rounded-lg p-3 font-medium transition
+              ${
+                isSelected
+                  ? "bg-[#4c7cf6] text-white border-[#4c7cf6]"
+                  : "bg-white text-gray-700 border-gray-300 hover:border-[#4c7cf6]"
+              }`}
+                  >
+                    {new Date(
+                      `2000-01-01T${slot.startTime}:00`,
+                    ).toLocaleTimeString("en-IN", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                      hour12: true,
+                    })}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <p className="text-xs text-gray-500 mt-3">
+            Appointment Duration: {doctor.appointmentDuration} minutes
           </p>
+
+          {startTime && (
+            <p className="text-sm text-green-600 mt-2">
+              Selected Time: {startTime}
+            </p>
+          )}
         </div>
 
         {/* Appointment Type */}
@@ -400,7 +477,7 @@ function BookingForm({ doctor }) {
         {/* Submit */}
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || !startTime || slotsLoading}
           className="w-full bg-[#4c7cf6] text-white py-3 rounded-lg font-semibold hover:bg-blue-700 disabled:opacity-50"
         >
           {loading ? "Booking..." : "Confirm Appointment"}

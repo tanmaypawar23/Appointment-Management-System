@@ -121,61 +121,64 @@ export async function POST(request) {
       timeZone: "UTC",
     });
 
-    // Step 14: Find doctor's schedule for selected day
-    const schedule = doctor.availability.find(
+    // Step 14: Find all schedules for selected day
+    const schedules = doctor.availability.filter(
       (item) => item.day === dayName && item.isAvailable,
     );
 
-    if (!schedule) {
+    if (schedules.length === 0) {
       return NextResponse.json(
         { message: "Doctor is not available on this day" },
         { status: 400 },
       );
     }
+
     // Step 15: Convert time into minutes
     const timeToMinutes = (time) => {
       const [hours, minutes] = time.split(":").map(Number);
-
       return hours * 60 + minutes;
     };
 
     const selectedStart = timeToMinutes(startTime);
 
-    const workingStart = timeToMinutes(schedule.startTime);
-    const workingEnd = timeToMinutes(schedule.endTime);
-
     // Step 16: Calculate appointment end time
     const duration = doctor.appointmentDuration;
-
     const selectedEnd = selectedStart + duration;
 
-    // Step 17: Check working hours
-    if (selectedStart < workingStart || selectedEnd > workingEnd) {
-      return NextResponse.json(
-        { message: "Selected time is outside doctor's working hours" },
-        { status: 400 },
-      );
-    }
+    // Step 17: Find a schedule that contains this slot
+    const validSchedule = schedules.find((schedule) => {
+      const workingStart = timeToMinutes(schedule.startTime);
+      const workingEnd = timeToMinutes(schedule.endTime);
 
-    // Step 18: Check appointment slot alignment
-    if ((selectedStart - workingStart) % duration !== 0) {
-      return NextResponse.json(
-        { message: "Please select a valid appointment time slot" },
-        { status: 400 },
-      );
-    }
-
-    // Step 19: Check break time
-    if (schedule.breakStartTime && schedule.breakEndTime) {
-      const breakStart = timeToMinutes(schedule.breakStartTime);
-      const breakEnd = timeToMinutes(schedule.breakEndTime);
-
-      if (selectedStart < breakEnd && selectedEnd > breakStart) {
-        return NextResponse.json(
-          { message: "Doctor is unavailable during break time" },
-          { status: 400 },
-        );
+      // Check working hours
+      if (selectedStart < workingStart || selectedEnd > workingEnd) {
+        return false;
       }
+
+      // Check slot alignment
+      if ((selectedStart - workingStart) % duration !== 0) {
+        return false;
+      }
+
+      // Check break time
+      if (schedule.breakStartTime && schedule.breakEndTime) {
+        const breakStart = timeToMinutes(schedule.breakStartTime);
+        const breakEnd = timeToMinutes(schedule.breakEndTime);
+
+        if (selectedStart < breakEnd && selectedEnd > breakStart) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+
+    // Step 18: Reject invalid slots
+    if (!validSchedule) {
+      return NextResponse.json(
+        { message: "Selected time is not available in doctor's schedule" },
+        { status: 400 },
+      );
     }
     // Step 20: Check whether selected time is in the past
     const [hours, minutes] = startTime.split(":").map(Number);
