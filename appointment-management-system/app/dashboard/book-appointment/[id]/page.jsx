@@ -253,12 +253,16 @@ function BookingForm({ doctor }) {
 
         const data = await res.json();
 
-        if (res.ok) {
-          setSlots(data.slots || []);
-        } else {
+        console.log("Slot API Status:", res.status);
+        console.log("Slot API Response:", data);
+
+        if (!res.ok) {
           setSlots([]);
-          console.log(data.message);
+          setMessage(data.message || "Unable to fetch slots");
+          return;
         }
+
+        setSlots(data.slots || []);
       } catch (error) {
         console.log("Error fetching slots:", error);
         setSlots([]);
