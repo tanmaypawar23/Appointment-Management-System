@@ -105,7 +105,7 @@ export default function ForgotPassword() {
           </Button>
         </Box>
 
-        <Typography textAlign="center" mt={3}>
+        <Typography align="center" sx={{ mt: 3 }}>
           <Link href="/login" style={{ color: "#4c7cf6" }}>
             Back to Login
           </Link>

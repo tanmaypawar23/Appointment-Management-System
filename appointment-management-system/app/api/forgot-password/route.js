@@ -49,17 +49,26 @@ export async function POST(req) {
 
     const resetLink = `${process.env.NEXTAUTH_URL}/reset-password/${resetToken}`;
 
-    await sendEmail(
-      normalizedEmail,
-      "Reset Your AppointEasy Password",
-      `
-        <h2>Password Reset Request</h2>
-        <p>Click the link below to reset your password.</p>
-        <a href="${resetLink}">Reset Password</a>
-        <p>This link expires in 15 minutes.</p>
-        <p>If you did not request this, ignore this email.</p>
-      `,
-    );
+    try {
+      await sendEmail(
+        normalizedEmail,
+        "Reset Your AppointEasy Password",
+        `
+      <h2>Password Reset Request</h2>
+      <p>Click the link below to reset your password.</p>
+      <a href="${resetLink}">Reset Password</a>
+      <p>This link expires in 15 minutes.</p>
+    `,
+      );
+    } catch (emailError) {
+      // Remove token if email sending fails
+      user.resetPasswordToken = null;
+      user.resetPasswordExpires = null;
+
+      await user.save();
+
+      throw emailError;
+    }
 
     return NextResponse.json({
       message: "If an account exists, a reset link will be sent.",
