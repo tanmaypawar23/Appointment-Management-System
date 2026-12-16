@@ -3,25 +3,16 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { Search, CalendarDays, Clock, Eye, User } from "lucide-react";
+import { Search, CalendarDays, Eye, User, RotateCcw } from "lucide-react";
+
+import styles from "@/style/ManageDoctorAppointments.module.css";
 
 export default function ManageAppointments() {
-  // Store appointments
   const [appointments, setAppointments] = useState([]);
-
-  // Loading state
   const [loading, setLoading] = useState(true);
-
-  // Search state
   const [search, setSearch] = useState("");
-
-  // Status filter
   const [statusFilter, setStatusFilter] = useState("All");
-
-  // Date filter
   const [dateFilter, setDateFilter] = useState("");
-
-  // Error state
   const [error, setError] = useState("");
 
   const router = useRouter();
@@ -34,7 +25,6 @@ export default function ManageAppointments() {
         setError("");
 
         const res = await fetch("/api/doctor/appointments");
-
         const data = await res.json();
 
         if (!res.ok) {
@@ -43,7 +33,7 @@ export default function ManageAppointments() {
 
         setAppointments(data.appointments || []);
       } catch (error) {
-        console.log(error);
+        console.error(error);
         setError(error.message);
       } finally {
         setLoading(false);
@@ -53,45 +43,37 @@ export default function ManageAppointments() {
     fetchAppointments();
   }, []);
 
-  // Filter appointments
-  const filteredAppointments = appointments.filter((appointment) => {
-    const patientName = appointment.patientId?.name || "";
-
-    const matchesSearch = patientName
-      .toLowerCase()
-      .includes(search.toLowerCase());
-
-    const matchesStatus =
-      statusFilter === "All" || appointment.status === statusFilter;
-
-    const appointmentDate = new Date(appointment.appointmentDate)
-      .toISOString()
-      .slice(0, 10);
-
-    const matchesDate = !dateFilter || appointmentDate === dateFilter;
-
-    return matchesSearch && matchesStatus && matchesDate;
-  });
-
-  // Format date
+  // Format date for display
   const formatDate = (date) => {
+    if (!date) return "N/A";
+
     return new Date(date).toLocaleDateString("en-IN", {
-      day: "numeric",
-      month: "long",
+      day: "2-digit",
+      month: "short",
       year: "numeric",
       timeZone: "UTC",
     });
   };
 
+  // Format date for filtering
+  const getDateValue = (date) => {
+    if (!date) return "";
+
+    const parsedDate = new Date(date);
+
+    if (isNaN(parsedDate.getTime())) return "";
+
+    return parsedDate.toISOString().slice(0, 10);
+  };
+
   // Format time
   const formatTime = (time) => {
-    if (!time) return "";
+    if (!time) return "N/A";
 
     const [hours, minutes] = time.split(":");
 
     const date = new Date();
-
-    date.setHours(Number(hours), Number(minutes));
+    date.setHours(Number(hours), Number(minutes), 0, 0);
 
     return date.toLocaleTimeString("en-IN", {
       hour: "2-digit",
@@ -100,77 +82,116 @@ export default function ManageAppointments() {
     });
   };
 
-  // Status styling
+  // Search and filters
+  const filteredAppointments = appointments.filter((appointment) => {
+    const patientName = appointment.patientId?.name || "";
+    const patientEmail = appointment.patientId?.email || "";
+
+    const matchesSearch =
+      patientName.toLowerCase().includes(search.toLowerCase()) ||
+      patientEmail.toLowerCase().includes(search.toLowerCase());
+
+    const matchesStatus =
+      statusFilter === "All" || appointment.status === statusFilter;
+
+    const matchesDate =
+      !dateFilter || getDateValue(appointment.appointmentDate) === dateFilter;
+
+    return matchesSearch && matchesStatus && matchesDate;
+  });
+
+  // Reset filters
+  const resetFilters = () => {
+    setSearch("");
+    setStatusFilter("All");
+    setDateFilter("");
+  };
+
+  // Status class
   const getStatusClass = (status) => {
     switch (status) {
       case "Pending":
-        return "bg-yellow-100 text-yellow-700";
+        return styles.pending;
 
       case "Confirmed":
-        return "bg-green-100 text-green-700";
+        return styles.confirmed;
 
       case "Completed":
-        return "bg-blue-100 text-blue-700";
+        return styles.completed;
 
       case "Cancelled":
-        return "bg-red-100 text-red-700";
+        return styles.cancelled;
 
       case "Rejected":
-        return "bg-purple-100 text-purple-700";
+        return styles.rejected;
 
       default:
-        return "bg-gray-100 text-gray-700";
+        return styles.defaultStatus;
     }
   };
 
   return (
-    <div className="p-5 md:p-8 bg-gray-50 min-h-screen">
-      {/* Heading */}
-
-      <div className="mb-7">
-        <h1 className="text-2xl md:text-3xl font-bold text-[#091534]">
-          Manage Appointments
-        </h1>
-
-        <p className="text-gray-500 mt-2">
-          View and manage appointments booked with you.
-        </p>
+    <div className={styles.dashboard}>
+      {/* Page Heading */}
+      <div className={styles.pageHeader}>
+        <div>
+          <h1>Manage Appointments</h1>
+          <p>View and manage appointments booked with you.</p>
+        </div>
       </div>
 
       {/* Total Appointments */}
+      <div className={styles.statsGrid}>
+        <div className={styles.statCard}>
+          <div className={styles.statIcon}>
+            <CalendarDays size={23} />
+          </div>
 
-      <div className="bg-white border rounded-xl p-5 w-full sm:w-64 mb-7">
-        <p className="text-gray-500 text-sm">Total Appointments</p>
+          <div>
+            <p>Total Appointments</p>
+            <h2>{appointments.length}</h2>
+          </div>
+        </div>
 
-        <h2 className="text-3xl font-bold mt-2 text-[#091534]">
-          {appointments.length}
-        </h2>
+        <div className={styles.statCard}>
+          <div className={styles.statIcon}>
+            <User size={23} />
+          </div>
+
+          <div>
+            <p>Filtered Appointments</p>
+            <h2>{filteredAppointments.length}</h2>
+          </div>
+        </div>
       </div>
 
       {/* Search and Filters */}
+      <section className={styles.filterSection}>
+        <div className={styles.filterHeader}>
+          <div>
+            <h2>Search & Filter</h2>
+            <p>Find appointments using patient name, status or date.</p>
+          </div>
+        </div>
 
-      <div className="bg-white border rounded-xl p-5 mb-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className={styles.filterGrid}>
           {/* Search */}
-
-          <div className="relative">
-            <Search className="absolute left-3 top-3 text-gray-400" size={18} />
+          <div className={styles.searchBox}>
+            <Search size={19} />
 
             <input
               type="text"
-              placeholder="Search patient name..."
+              placeholder="Search patient name or email..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full border rounded-lg py-2.5 pl-10 pr-3 outline-none focus:border-blue-500"
             />
           </div>
 
-          {/* Status Filter */}
-
+          {/* Status */}
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="border rounded-lg px-3 py-2.5 outline-none"
+            className={styles.filterInput}
           >
             <option value="All">All Status</option>
             <option value="Pending">Pending</option>
@@ -180,144 +201,139 @@ export default function ManageAppointments() {
             <option value="Rejected">Rejected</option>
           </select>
 
-          {/* Date Filter */}
-
+          {/* Date */}
           <input
             type="date"
             value={dateFilter}
             onChange={(e) => setDateFilter(e.target.value)}
-            className="border rounded-lg px-3 py-2.5 outline-none"
+            className={styles.filterInput}
           />
         </div>
 
-        <button
-          onClick={() => {
-            setSearch("");
-            setStatusFilter("All");
-            setDateFilter("");
-          }}
-          className="text-blue-600 text-sm font-semibold mt-4"
-        >
+        <button onClick={resetFilters} className={styles.resetButton}>
+          <RotateCcw size={15} />
           Reset Filters
         </button>
-      </div>
+      </section>
 
       {/* Error */}
+      {error && <div className={styles.errorMessage}>{error}</div>}
 
-      {error && (
-        <p className="text-red-600 bg-red-50 p-4 rounded-lg mb-5">{error}</p>
-      )}
+      {/* Appointments Table */}
+      <section className={styles.tableSection}>
+        <div className={styles.tableHeader}>
+          <div>
+            <h2>All Appointments</h2>
+            <p>Complete list of your patient appointments.</p>
+          </div>
 
-      {/* Loading */}
-
-      {loading ? (
-        <div className="bg-white p-10 text-center rounded-xl">
-          Loading appointments...
+          <span className={styles.countBadge}>
+            {filteredAppointments.length} Records
+          </span>
         </div>
-      ) : filteredAppointments.length === 0 ? (
-        <div className="bg-white p-10 text-center rounded-xl border">
-          <CalendarDays size={45} className="mx-auto text-gray-400 mb-4" />
 
-          <h2 className="font-bold text-lg">No Appointments Found</h2>
+        {loading ? (
+          <div className={styles.emptyState}>Loading appointments...</div>
+        ) : filteredAppointments.length === 0 ? (
+          <div className={styles.emptyState}>
+            <CalendarDays size={42} />
 
-          <p className="text-gray-500 mt-2">
-            No appointments match your search or filters.
-          </p>
-        </div>
-      ) : (
-        /* Appointment Cards */
+            <h3>No Appointments Found</h3>
 
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-          {filteredAppointments.map((appointment) => {
-            const patient = appointment.patientId;
+            <p>No appointments match your search or filters.</p>
+          </div>
+        ) : (
+          <div className={styles.tableWrapper}>
+            <table className={styles.appointmentTable}>
+              <thead>
+                <tr>
+                  <th>Patient</th>
+                  <th>Appointment Date</th>
+                  <th>Time</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
 
-            return (
-              <div
-                key={appointment._id}
-                className="bg-white border rounded-xl p-5 shadow-sm"
-              >
-                {/* Patient Information */}
+              <tbody>
+                {filteredAppointments.map((appointment) => {
+                  const patient = appointment.patientId;
 
-                <div className="flex items-center gap-3 mb-5">
-                  <div className="bg-blue-100 rounded-full p-3">
-                    <User className="text-blue-600" size={24} />
-                  </div>
+                  return (
+                    <tr key={appointment._id}>
+                      {/* Patient */}
+                      <td>
+                        <div className={styles.patientInfo}>
+                          <div className={styles.avatar}>
+                            {(patient?.name || "P").charAt(0).toUpperCase()}
+                          </div>
 
-                  <div className="flex-1">
-                    <h2 className="font-bold text-lg text-[#091534]">
-                      {patient?.name || "Patient unavailable"}
-                    </h2>
+                          <div>
+                            <h4>{patient?.name || "Patient unavailable"}</h4>
 
-                    <p className="text-gray-500 text-sm">
-                      {patient?.email || "No email"}
-                    </p>
-                  </div>
+                            <p>{patient?.email || "No email"}</p>
+                          </div>
+                        </div>
+                      </td>
 
-                  <span
-                    className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusClass(
-                      appointment.status,
-                    )}`}
-                  >
-                    {appointment.status}
-                  </span>
-                </div>
+                      {/* Date */}
+                      <td>
+                        <div className={styles.dateInfo}>
+                          <CalendarDays size={16} />
+                          {formatDate(appointment.appointmentDate)}
+                        </div>
+                      </td>
 
-                {/* Appointment Information */}
+                      {/* Time */}
+                      <td>
+                        <div className={styles.timeInfo}>
+                          {formatTime(appointment.startTime)}
+                          {" - "}
+                          {formatTime(appointment.endTime)}
+                        </div>
+                      </td>
 
-                <div className="space-y-3 border-t border-b py-4">
-                  <div className="flex items-center gap-3">
-                    <CalendarDays size={18} className="text-blue-600" />
+                      {/* Appointment Type */}
+                      <td>
+                        <span className={styles.typeBadge}>
+                          {appointment.appointmentType || "N/A"}
+                        </span>
+                      </td>
 
-                    <span className="text-sm">
-                      {formatDate(appointment.appointmentDate)}
-                    </span>
-                  </div>
+                      {/* Status */}
+                      <td>
+                        <span
+                          className={`${styles.statusBadge} ${getStatusClass(
+                            appointment.status,
+                          )}`}
+                        >
+                          {appointment.status || "Pending"}
+                        </span>
+                      </td>
 
-                  <div className="flex items-center gap-3">
-                    <Clock size={18} className="text-blue-600" />
-
-                    <span className="text-sm">
-                      {formatTime(appointment.startTime)}
-                      {" - "}
-                      {formatTime(appointment.endTime)}
-                    </span>
-                  </div>
-
-                  <div>
-                    <p className="text-gray-500 text-xs">Appointment Type</p>
-
-                    <p className="text-sm font-semibold mt-1">
-                      {appointment.appointmentType}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-gray-500 text-xs">Reason for Visit</p>
-
-                    <p className="text-sm font-semibold mt-1">
-                      {appointment.reason}
-                    </p>
-                  </div>
-                </div>
-
-                {/* View Details */}
-
-                <button
-                  onClick={() =>
-                    router.push(
-                      `/doctor-dashboard/manage-appointments/${appointment._id}`,
-                    )
-                  }
-                  className="flex items-center justify-center gap-2 w-full mt-4 bg-blue-600 text-white py-2.5 rounded-lg hover:bg-blue-700"
-                >
-                  <Eye size={18} />
-                  View Appointment Details
-                </button>
-              </div>
-            );
-          })}
-        </div>
-      )}
+                      {/* Action */}
+                      <td>
+                        <button
+                          onClick={() =>
+                            router.push(
+                              `/doctor-dashboard/manage-appointments/${appointment._id}`,
+                            )
+                          }
+                          className={styles.viewButton}
+                        >
+                          <Eye size={16} />
+                          View
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

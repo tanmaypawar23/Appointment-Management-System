@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
 import { useParams, useRouter } from "next/navigation";
 
 import {
@@ -15,19 +14,20 @@ import {
   FileText,
   CheckCircle,
   XCircle,
+  CreditCard,
+  Stethoscope,
+  Hash,
 } from "lucide-react";
+
+import styles from "@/style/DoctorAppointmentDetails.module.css";
 
 export default function DoctorAppointmentDetails() {
   const { id } = useParams();
-
   const router = useRouter();
 
   const [appointment, setAppointment] = useState(null);
-
   const [loading, setLoading] = useState(true);
-
   const [actionLoading, setActionLoading] = useState(false);
-
   const [error, setError] = useState("");
 
   // Fetch appointment details
@@ -35,11 +35,10 @@ export default function DoctorAppointmentDetails() {
     const fetchDetails = async () => {
       try {
         const res = await fetch(`/api/doctor/appointments/${id}`);
-
         const data = await res.json();
 
         if (!res.ok) {
-          throw new Error(data.message);
+          throw new Error(data.message || "Failed to fetch appointment.");
         }
 
         setAppointment(data.appointment);
@@ -50,10 +49,13 @@ export default function DoctorAppointmentDetails() {
       }
     };
 
-    if (id) {
-      fetchDetails();
-    }
+    if (id) fetchDetails();
   }, [id]);
+
+  // Back to appointments
+  const goBack = () => {
+    router.push("/doctor-dashboard/manage-appointments");
+  };
 
   // Format date
   const formatDate = (date) => {
@@ -72,10 +74,9 @@ export default function DoctorAppointmentDetails() {
     if (!time) return "Not available";
 
     const [hours, minutes] = time.split(":");
-
     const date = new Date();
 
-    date.setHours(Number(hours), Number(minutes));
+    date.setHours(Number(hours), Number(minutes), 0, 0);
 
     return date.toLocaleTimeString("en-IN", {
       hour: "2-digit",
@@ -84,11 +85,10 @@ export default function DoctorAppointmentDetails() {
     });
   };
 
-  // Confirm / Reject / Complete
+  // Update appointment status
   const updateStatus = async (newStatus) => {
     let rejectionReason = "";
 
-    // Ask rejection reason
     if (newStatus === "Rejected") {
       rejectionReason = window.prompt(
         "Enter reason for rejecting this appointment:",
@@ -112,11 +112,9 @@ export default function DoctorAppointmentDetails() {
 
       const res = await fetch(`/api/doctor/appointments/${id}`, {
         method: "PATCH",
-
         headers: {
           "Content-Type": "application/json",
         },
-
         body: JSON.stringify({
           status: newStatus,
           rejectionReason,
@@ -126,11 +124,10 @@ export default function DoctorAppointmentDetails() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.message);
+        throw new Error(data.message || "Failed to update appointment.");
       }
 
       setAppointment(data.appointment);
-
       alert(data.message);
     } catch (error) {
       setError(error.message);
@@ -139,23 +136,46 @@ export default function DoctorAppointmentDetails() {
     }
   };
 
+  // Status styling
+  const getStatusClass = (status) => {
+    switch (status) {
+      case "Pending":
+        return styles.pending;
+
+      case "Confirmed":
+        return styles.confirmed;
+
+      case "Completed":
+        return styles.completed;
+
+      case "Rejected":
+      case "Cancelled":
+        return styles.cancelled;
+
+      default:
+        return styles.defaultStatus;
+    }
+  };
+
   // Loading
   if (loading) {
     return (
-      <div className="p-8 text-center">Loading appointment details...</div>
+      <div className={styles.loadingState}>
+        <div className={styles.loader}></div>
+        <p>Loading appointment details...</p>
+      </div>
     );
   }
 
   // Error
   if (error && !appointment) {
     return (
-      <div className="p-8">
-        <p className="text-red-600 mb-4">{error}</p>
+      <div className={styles.errorContainer}>
+        <h2>Unable to load appointment</h2>
+        <p>{error}</p>
 
-        <button
-          onClick={() => router.push("/doctor-dashboard/manage-appointment")}
-          className="bg-blue-600 text-white px-5 py-2 rounded-lg"
-        >
+        <button onClick={goBack} className={styles.backButton}>
+          <ArrowLeft size={17} />
           Back to Appointments
         </button>
       </div>
@@ -166,202 +186,232 @@ export default function DoctorAppointmentDetails() {
 
   const patient = appointment.patientId;
 
-  const doctor = appointment.doctorId;
-
   return (
-    <div className="p-5 md:p-8 bg-gray-50 min-h-screen">
+    <div className={styles.dashboard}>
       {/* Back Button */}
-
-      <button
-        onClick={() => router.push("/doctor-dashboard/manage-appointment")}
-        className="flex items-center gap-2 text-gray-600 mb-6"
-      >
+      <button onClick={goBack} className={styles.backButton}>
         <ArrowLeft size={18} />
         Back to Appointments
       </button>
 
-      {/* Heading */}
-
-      <div className="flex justify-between items-center mb-7">
+      {/* Page Header */}
+      <section className={styles.pageHeader}>
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-[#091534]">
-            Appointment Details
-          </h1>
-
-          <p className="text-gray-500 mt-2">
-            View patient and appointment information.
-          </p>
+          <p className={styles.eyebrow}>DOCTOR DASHBOARD</p>
+          <h1>Appointment Details</h1>
+          <p>View patient details and manage the appointment.</p>
         </div>
 
-        <span className="bg-blue-100 text-blue-700 px-4 py-2 rounded-lg font-semibold">
-          {appointment.status}
+        <span
+          className={`${styles.statusBadge} ${getStatusClass(
+            appointment.status,
+          )}`}
+        >
+          {appointment.status || "Pending"}
         </span>
-      </div>
+      </section>
 
       {/* Error Message */}
-
-      {error && (
-        <p className="bg-red-50 text-red-600 p-3 rounded-lg mb-5">{error}</p>
-      )}
+      {error && <div className={styles.errorMessage}>{error}</div>}
 
       {/* Appointment Information */}
-
-      <div className="bg-white border rounded-xl p-6 mb-6">
-        <h2 className="font-bold text-xl mb-5 flex items-center gap-2">
-          <CalendarDays className="text-blue-600" />
-          Appointment Information
-        </h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div>
-            <p className="text-gray-500 text-sm">Appointment ID</p>
-            <p className="font-semibold mt-1 break-all">{appointment._id}</p>
+      <section className={styles.infoCard}>
+        <div className={styles.cardHeading}>
+          <div className={styles.headingIcon}>
+            <CalendarDays size={21} />
           </div>
 
           <div>
-            <p className="text-gray-500 text-sm">Appointment Date</p>
-            <p className="font-semibold mt-1">
-              {formatDate(appointment.appointmentDate)}
-            </p>
-          </div>
-
-          <div>
-            <p className="text-gray-500 text-sm">Start Time</p>
-            <p className="font-semibold mt-1">
-              {formatTime(appointment.startTime)}
-            </p>
-          </div>
-
-          <div>
-            <p className="text-gray-500 text-sm">End Time</p>
-            <p className="font-semibold mt-1">
-              {formatTime(appointment.endTime)}
-            </p>
-          </div>
-
-          <div>
-            <p className="text-gray-500 text-sm">Appointment Type</p>
-            <p className="font-semibold mt-1">{appointment.appointmentType}</p>
-          </div>
-
-          <div>
-            <p className="text-gray-500 text-sm">Booking Date</p>
-            <p className="font-semibold mt-1">
-              {formatDate(appointment.createdAt)}
-            </p>
+            <h2>Appointment Information</h2>
+            <p>Basic information about this appointment.</p>
           </div>
         </div>
-      </div>
+
+        <div className={styles.infoGrid}>
+          <div className={styles.infoItem}>
+            <label>Appointment ID</label>
+            <div className={styles.valueWithIcon}>
+              <Hash size={16} />
+              <p className={styles.breakText}>{appointment._id}</p>
+            </div>
+          </div>
+
+          <div className={styles.infoItem}>
+            <label>Appointment Date</label>
+            <p>{formatDate(appointment.appointmentDate)}</p>
+          </div>
+
+          <div className={styles.infoItem}>
+            <label>Start Time</label>
+            <div className={styles.valueWithIcon}>
+              <Clock size={16} />
+              <p>{formatTime(appointment.startTime)}</p>
+            </div>
+          </div>
+
+          <div className={styles.infoItem}>
+            <label>End Time</label>
+            <div className={styles.valueWithIcon}>
+              <Clock size={16} />
+              <p>{formatTime(appointment.endTime)}</p>
+            </div>
+          </div>
+
+          <div className={styles.infoItem}>
+            <label>Appointment Type</label>
+            <p>{appointment.appointmentType || "N/A"}</p>
+          </div>
+
+          <div className={styles.infoItem}>
+            <label>Booking Date</label>
+            <p>{formatDate(appointment.createdAt)}</p>
+          </div>
+        </div>
+      </section>
 
       {/* Patient Information */}
+      <section className={styles.infoCard}>
+        <div className={styles.cardHeading}>
+          <div className={styles.headingIcon}>
+            <User size={21} />
+          </div>
 
-      <div className="bg-white border rounded-xl p-6 mb-6">
-        <h2 className="font-bold text-xl mb-5 flex items-center gap-2">
-          <User className="text-blue-600" />
-          Patient Information
-        </h2>
+          <div>
+            <h2>Patient Information</h2>
+            <p>Contact details of the patient.</p>
+          </div>
+        </div>
 
         {patient ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div>
-              <p className="text-gray-500 text-sm">Patient Name</p>
-              <p className="font-semibold mt-1">{patient.name}</p>
+          <div className={styles.infoGrid}>
+            <div className={styles.infoItem}>
+              <label>Patient Name</label>
+              <div className={styles.valueWithIcon}>
+                <User size={16} />
+                <p>{patient.name || "Not available"}</p>
+              </div>
             </div>
 
-            <div>
-              <p className="text-gray-500 text-sm">Email</p>
-              <p className="font-semibold mt-1 break-all">{patient.email}</p>
+            <div className={styles.infoItem}>
+              <label>Email Address</label>
+              <div className={styles.valueWithIcon}>
+                <Mail size={16} />
+                <p className={styles.breakText}>
+                  {patient.email || "Not available"}
+                </p>
+              </div>
             </div>
 
-            <div>
-              <p className="text-gray-500 text-sm">Phone Number</p>
-              <p className="font-semibold mt-1">
-                {patient.phoneNo || "Not available"}
-              </p>
+            <div className={styles.infoItem}>
+              <label>Phone Number</label>
+              <div className={styles.valueWithIcon}>
+                <Phone size={16} />
+                <p>{patient.phoneNo || "Not available"}</p>
+              </div>
             </div>
           </div>
         ) : (
           <p>Patient information unavailable.</p>
         )}
-      </div>
+      </section>
 
       {/* Visit Information */}
+      <section className={styles.infoCard}>
+        <div className={styles.cardHeading}>
+          <div className={styles.headingIcon}>
+            <FileText size={21} />
+          </div>
 
-      <div className="bg-white border rounded-xl p-6 mb-6">
-        <h2 className="font-bold text-xl mb-5 flex items-center gap-2">
-          <FileText className="text-blue-600" />
-          Visit Information
-        </h2>
-
-        <div className="mb-5">
-          <p className="text-gray-500 text-sm">Reason for Visit</p>
-
-          <p className="font-semibold mt-1">{appointment.reason}</p>
+          <div>
+            <h2>Visit Information</h2>
+            <p>Reason and symptoms reported by the patient.</p>
+          </div>
         </div>
 
-        <div>
-          <p className="text-gray-500 text-sm">Symptoms</p>
+        <div className={styles.visitGrid}>
+          <div className={styles.visitItem}>
+            <label>Reason for Visit</label>
+            <p>{appointment.reason || "Not provided"}</p>
+          </div>
 
-          <p className="font-semibold mt-1">
-            {appointment.symptoms || "No symptoms provided"}
-          </p>
+          <div className={styles.visitItem}>
+            <label>Symptoms</label>
+            <p>{appointment.symptoms || "No symptoms provided"}</p>
+          </div>
         </div>
-      </div>
+      </section>
 
       {/* Payment Information */}
-
-      <div className="bg-white border rounded-xl p-6 mb-6">
-        <h2 className="font-bold text-xl mb-5 flex items-center gap-2">
-          <IndianRupee className="text-blue-600" />
-          Payment Information
-        </h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div>
-            <p className="text-gray-500 text-sm">Consultation Fee</p>
-
-            <p className="font-bold text-xl mt-1">
-              ₹{appointment.consultationFee}
-            </p>
+      <section className={styles.infoCard}>
+        <div className={styles.cardHeading}>
+          <div className={styles.headingIcon}>
+            <IndianRupee size={21} />
           </div>
 
           <div>
-            <p className="text-gray-500 text-sm">Payment Status</p>
-
-            <p className="font-semibold mt-1">{appointment.paymentStatus}</p>
-          </div>
-
-          <div>
-            <p className="text-gray-500 text-sm">Payment Method</p>
-
-            <p className="font-semibold mt-1">{appointment.paymentMethod}</p>
+            <h2>Payment Information</h2>
+            <p>Consultation fee and payment details.</p>
           </div>
         </div>
-      </div>
+
+        <div className={styles.paymentGrid}>
+          <div className={styles.feeCard}>
+            <div className={styles.feeIcon}>
+              <IndianRupee size={20} />
+            </div>
+
+            <div>
+              <label>Consultation Fee</label>
+              <h3>₹{appointment.consultationFee ?? 0}</h3>
+            </div>
+          </div>
+
+          <div className={styles.infoItem}>
+            <label>Payment Status</label>
+            <p>{appointment.paymentStatus || "Not available"}</p>
+          </div>
+
+          <div className={styles.infoItem}>
+            <label>Payment Method</label>
+            <div className={styles.valueWithIcon}>
+              <CreditCard size={16} />
+              <p>{appointment.paymentMethod || "Not available"}</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Rejection Information */}
-
       {appointment.status === "Rejected" && (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-5 mb-6">
-          <h2 className="font-bold text-red-700">Rejection Reason</h2>
+        <section className={styles.rejectionCard}>
+          <h2>
+            <XCircle size={20} />
+            Rejection Reason
+          </h2>
 
-          <p className="mt-2 text-gray-700">
-            {appointment.rejectionReason || "No reason provided"}
-          </p>
-        </div>
+          <p>{appointment.rejectionReason || "No reason provided"}</p>
+        </section>
       )}
 
-      {/* Action Buttons */}
+      {/* Manage Appointment */}
+      <section className={styles.actionCard}>
+        <div className={styles.cardHeading}>
+          <div className={styles.headingIcon}>
+            <Stethoscope size={21} />
+          </div>
 
-      <div className="bg-white border rounded-xl p-6">
-        <h2 className="font-bold text-lg mb-5">Manage Appointment</h2>
+          <div>
+            <h2>Manage Appointment</h2>
+            <p>Update the appointment status.</p>
+          </div>
+        </div>
 
         {appointment.status === "Pending" && (
-          <div className="flex flex-col sm:flex-row gap-3">
+          <div className={styles.actionButtons}>
             <button
               onClick={() => updateStatus("Confirmed")}
               disabled={actionLoading}
-              className="flex items-center justify-center gap-2 bg-green-600 text-white px-5 py-3 rounded-lg disabled:opacity-50"
+              className={styles.confirmButton}
             >
               <CheckCircle size={18} />
               Confirm Appointment
@@ -370,7 +420,7 @@ export default function DoctorAppointmentDetails() {
             <button
               onClick={() => updateStatus("Rejected")}
               disabled={actionLoading}
-              className="flex items-center justify-center gap-2 bg-red-600 text-white px-5 py-3 rounded-lg disabled:opacity-50"
+              className={styles.rejectButton}
             >
               <XCircle size={18} />
               Reject Appointment
@@ -382,34 +432,37 @@ export default function DoctorAppointmentDetails() {
           <button
             onClick={() => updateStatus("Completed")}
             disabled={actionLoading}
-            className="bg-blue-600 text-white px-5 py-3 rounded-lg disabled:opacity-50"
+            className={styles.completeButton}
           >
+            <CheckCircle size={18} />
             Mark as Completed
           </button>
         )}
 
         {appointment.status === "Completed" && (
-          <p className="text-green-600 font-semibold">
+          <div className={styles.successMessage}>
+            <CheckCircle size={20} />
             This appointment has been completed.
-          </p>
+          </div>
         )}
 
         {appointment.status === "Rejected" && (
-          <p className="text-red-600 font-semibold">
+          <div className={styles.rejectedMessage}>
+            <XCircle size={20} />
             This appointment has been rejected.
-          </p>
+          </div>
         )}
 
         {appointment.status === "Cancelled" && (
-          <p className="text-gray-600 font-semibold">
+          <div className={styles.cancelledMessage}>
             This appointment was cancelled by the patient.
-          </p>
+          </div>
         )}
 
         {actionLoading && (
-          <p className="text-gray-500 mt-3">Updating appointment...</p>
+          <p className={styles.updatingMessage}>Updating appointment...</p>
         )}
-      </div>
+      </section>
     </div>
   );
 }

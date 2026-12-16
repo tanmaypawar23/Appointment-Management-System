@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
 import { useSession } from "next-auth/react";
 
 import {
@@ -13,20 +12,25 @@ import {
   GraduationCap,
   Save,
   Edit,
+  Building2,
+  CalendarDays,
+  BriefcaseMedical,
+  ShieldCheck,
+  X,
+  Camera,
 } from "lucide-react";
+
+import styles from "@/style/DoctorProfile.module.css";
 
 export default function DoctorProfile() {
   const { update } = useSession();
 
   const [doctor, setDoctor] = useState(null);
-
   const [loading, setLoading] = useState(true);
-
   const [editing, setEditing] = useState(false);
-
   const [saving, setSaving] = useState(false);
-
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   const [formData, setFormData] = useState({
     name: "",
@@ -42,11 +46,10 @@ export default function DoctorProfile() {
     const fetchProfile = async () => {
       try {
         const res = await fetch("/api/doctor/profile");
-
         const data = await res.json();
 
         if (!res.ok) {
-          throw new Error(data.message);
+          throw new Error(data.message || "Failed to fetch profile");
         }
 
         setDoctor(data.doctor);
@@ -79,33 +82,31 @@ export default function DoctorProfile() {
     }));
   };
 
-  // Update profile
+  // Save profile
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     try {
       setSaving(true);
       setError("");
+      setSuccess("");
 
       const res = await fetch("/api/doctor/profile", {
         method: "PUT",
-
         headers: {
           "Content-Type": "application/json",
         },
-
         body: JSON.stringify(formData),
       });
 
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.message);
+        throw new Error(data.message || "Failed to update profile");
       }
 
       setDoctor(data.doctor);
 
-      // Update displayed session name
       await update({
         user: {
           name: data.doctor.name,
@@ -113,8 +114,7 @@ export default function DoctorProfile() {
       });
 
       setEditing(false);
-
-      alert("Profile updated successfully!");
+      setSuccess("Profile updated successfully!");
     } catch (error) {
       setError(error.message);
     } finally {
@@ -122,35 +122,71 @@ export default function DoctorProfile() {
     }
   };
 
+  // Cancel editing
+  const handleCancel = () => {
+    setFormData({
+      name: doctor.name || "",
+      phoneNo: doctor.phoneNo || "",
+      profileImage: doctor.profileImage || "",
+      clinicAddress: doctor.clinicAddress || "",
+      city: doctor.city || "",
+      state: doctor.state || "",
+    });
+
+    setEditing(false);
+    setError("");
+  };
+
+  // Format date
+  const formatDate = (date) => {
+    if (!date) return "N/A";
+
+    const parsedDate = new Date(date);
+
+    if (isNaN(parsedDate.getTime())) return "N/A";
+
+    return parsedDate.toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  };
+
   if (loading) {
-    return <div className="p-8">Loading profile...</div>;
+    return (
+      <div className={styles.loadingState}>
+        <div className={styles.loader}></div>
+        <p>Loading doctor profile...</p>
+      </div>
+    );
   }
 
-  if (error && !doctor) {
-    return <div className="p-8 text-red-600">{error}</div>;
+  if (!doctor) {
+    return (
+      <div className={styles.errorContainer}>
+        <h2>Unable to load profile</h2>
+        <p>{error || "Doctor profile not found."}</p>
+      </div>
+    );
   }
-
-  if (!doctor) return null;
 
   return (
-    <div className="p-5 md:p-8 bg-gray-50 min-h-screen">
-      {/* Heading */}
-
-      <div className="flex justify-between items-center mb-7">
+    <div className={styles.dashboard}>
+      {/* Page Heading */}
+      <div className={styles.pageHeader}>
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-[#091534]">
-            My Profile
-          </h1>
-
-          <p className="text-gray-500 mt-2">
-            View and manage your professional profile.
-          </p>
+          <p className={styles.eyebrow}>DOCTOR DASHBOARD</p>
+          <h1>My Profile</h1>
+          <p>View and manage your personal and professional information.</p>
         </div>
 
         {!editing && (
           <button
-            onClick={() => setEditing(true)}
-            className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2.5 rounded-lg"
+            onClick={() => {
+              setEditing(true);
+              setSuccess("");
+            }}
+            className={styles.editButton}
           >
             <Edit size={17} />
             Edit Profile
@@ -158,206 +194,269 @@ export default function DoctorProfile() {
         )}
       </div>
 
-      {/* Error */}
-
+      {/* Messages */}
       {error && (
-        <p className="bg-red-50 text-red-600 p-3 rounded-lg mb-5">{error}</p>
+        <div className={styles.errorMessage}>
+          <X size={18} />
+          {error}
+        </div>
+      )}
+
+      {success && (
+        <div className={styles.successMessage}>
+          <ShieldCheck size={18} />
+          {success}
+        </div>
       )}
 
       <form onSubmit={handleSubmit}>
-        {/* Doctor Basic Information */}
+        {/* Doctor Profile Header */}
+        <section className={styles.profileHeader}>
+          <div className={styles.profileMain}>
+            <div className={styles.profileImageWrapper}>
+              <img
+                src={formData.profileImage || "/default-doctor.png"}
+                alt={doctor.name}
+                className={styles.profileImage}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = "/default-doctor.png";
+                }}
+              />
 
-        <div className="bg-white border rounded-xl p-6 mb-6">
-          <div className="flex flex-col sm:flex-row items-center gap-5 mb-7">
-            <img
-              src={formData.profileImage || "/default-doctor.png"}
-              alt={doctor.name}
-              className="w-28 h-28 rounded-full object-cover border"
-            />
+              {editing && (
+                <div className={styles.cameraIcon}>
+                  <Camera size={16} />
+                </div>
+              )}
+            </div>
 
-            <div className="text-center sm:text-left">
-              <h2 className="text-xl font-bold text-[#091534]">
-                Dr. {doctor.name}
-              </h2>
+            <div className={styles.profileText}>
+              <h2>Dr. {doctor.name}</h2>
 
-              <p className="text-blue-600 mt-1">{doctor.specialization}</p>
+              <p className={styles.specialization}>
+                <Stethoscope size={16} />
+                {doctor.specialization || "Doctor"}
+              </p>
 
-              <p className="text-gray-500 text-sm mt-1">{doctor.email}</p>
+              <p className={styles.profileEmail}>
+                <Mail size={15} />
+                {doctor.email}
+              </p>
+
+              <span className={styles.activeBadge}>
+                <span></span>
+                {doctor.status || "Active"}
+              </span>
+            </div>
+          </div>
+        </section>
+
+        {/* Personal Information */}
+        <section className={styles.infoCard}>
+          <div className={styles.cardHeading}>
+            <div className={styles.headingIcon}>
+              <User size={21} />
+            </div>
+
+            <div>
+              <h2>Personal Information</h2>
+              <p>Your basic personal and contact details.</p>
             </div>
           </div>
 
-          <h2 className="text-lg font-bold mb-5">Personal Information</h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div>
-              <label className="text-sm text-gray-500">Doctor Name</label>
-
+          <div className={styles.formGrid}>
+            <div className={styles.formGroup}>
+              <label>Doctor Name</label>
               <input
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
                 disabled={!editing}
                 required
-                className="w-full border rounded-lg p-3 mt-2 disabled:bg-gray-100"
+                placeholder="Enter doctor name"
               />
             </div>
 
-            <div>
-              <label className="text-sm text-gray-500">Email</label>
-
-              <input
-                value={doctor.email}
-                disabled
-                className="w-full border rounded-lg p-3 mt-2 bg-gray-100"
-              />
+            <div className={styles.formGroup}>
+              <label>Email Address</label>
+              <div className={styles.inputWithIcon}>
+                <Mail size={17} />
+                <input value={doctor.email || ""} disabled />
+              </div>
             </div>
 
-            <div>
-              <label className="text-sm text-gray-500">Phone Number</label>
-
-              <input
-                name="phoneNo"
-                value={formData.phoneNo}
-                onChange={handleChange}
-                disabled={!editing}
-                className="w-full border rounded-lg p-3 mt-2 disabled:bg-gray-100"
-              />
+            <div className={styles.formGroup}>
+              <label>Phone Number</label>
+              <div className={styles.inputWithIcon}>
+                <Phone size={17} />
+                <input
+                  name="phoneNo"
+                  value={formData.phoneNo}
+                  onChange={handleChange}
+                  disabled={!editing}
+                  placeholder="Enter phone number"
+                />
+              </div>
             </div>
 
-            <div>
-              <label className="text-sm text-gray-500">Profile Image URL</label>
-
+            <div className={styles.formGroup}>
+              <label>Profile Image URL</label>
               <input
                 name="profileImage"
                 value={formData.profileImage}
                 onChange={handleChange}
                 disabled={!editing}
-                className="w-full border rounded-lg p-3 mt-2 disabled:bg-gray-100"
+                placeholder="Enter image URL"
               />
             </div>
           </div>
-        </div>
+        </section>
 
         {/* Professional Information */}
-
-        <div className="bg-white border rounded-xl p-6 mb-6">
-          <h2 className="text-lg font-bold mb-5 flex items-center gap-2">
-            <Stethoscope className="text-blue-600" />
-            Professional Information
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div>
-              <label className="text-sm text-gray-500">Specialization</label>
-
-              <p className="font-semibold mt-2">{doctor.specialization}</p>
+        <section className={styles.infoCard}>
+          <div className={styles.cardHeading}>
+            <div className={styles.headingIcon}>
+              <Stethoscope size={21} />
             </div>
 
             <div>
-              <label className="text-sm text-gray-500">Qualification</label>
-
-              <p className="font-semibold mt-2">
-                {doctor.qualification?.join(", ")}
-              </p>
-            </div>
-
-            <div>
-              <label className="text-sm text-gray-500">Experience</label>
-
-              <p className="font-semibold mt-2">{doctor.experience} Years</p>
-            </div>
-
-            <div>
-              <label className="text-sm text-gray-500">Doctor Type</label>
-
-              <p className="font-semibold mt-2">{doctor.doctorType}</p>
+              <h2>Professional Information</h2>
+              <p>Your medical qualifications and experience.</p>
             </div>
           </div>
-        </div>
+
+          <div className={styles.infoGrid}>
+            <div className={styles.detailItem}>
+              <label>Specialization</label>
+              <div className={styles.detailValue}>
+                <Stethoscope size={17} />
+                {doctor.specialization || "N/A"}
+              </div>
+            </div>
+
+            <div className={styles.detailItem}>
+              <label>Qualification</label>
+              <div className={styles.detailValue}>
+                <GraduationCap size={17} />
+                {doctor.qualification?.join(", ") || "N/A"}
+              </div>
+            </div>
+
+            <div className={styles.detailItem}>
+              <label>Experience</label>
+              <div className={styles.detailValue}>
+                <BriefcaseMedical size={17} />
+                {doctor.experience ?? 0} Years
+              </div>
+            </div>
+
+            <div className={styles.detailItem}>
+              <label>Doctor Type</label>
+              <div className={styles.detailValue}>
+                <User size={17} />
+                {doctor.doctorType || "N/A"}
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* Hospital Information */}
-
-        <div className="bg-white border rounded-xl p-6 mb-6">
-          <h2 className="text-lg font-bold mb-5 flex items-center gap-2">
-            <MapPin className="text-blue-600" />
-            Hospital Information
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div>
-              <label className="text-sm text-gray-500">Hospital Name</label>
-
-              <p className="font-semibold mt-2">{doctor.hospitalName}</p>
+        <section className={styles.infoCard}>
+          <div className={styles.cardHeading}>
+            <div className={styles.headingIcon}>
+              <Building2 size={21} />
             </div>
 
             <div>
-              <label className="text-sm text-gray-500">Clinic Address</label>
+              <h2>Hospital Information</h2>
+              <p>Your hospital and clinic address details.</p>
+            </div>
+          </div>
 
-              <input
-                name="clinicAddress"
-                value={formData.clinicAddress}
-                onChange={handleChange}
-                disabled={!editing}
-                className="w-full border rounded-lg p-3 mt-2 disabled:bg-gray-100"
-              />
+          <div className={styles.formGrid}>
+            <div className={styles.formGroup}>
+              <label>Hospital Name</label>
+              <input value={doctor.hospitalName || ""} disabled />
             </div>
 
-            <div>
-              <label className="text-sm text-gray-500">City</label>
+            <div className={styles.formGroup}>
+              <label>Clinic Address</label>
+              <div className={styles.inputWithIcon}>
+                <MapPin size={17} />
+                <input
+                  name="clinicAddress"
+                  value={formData.clinicAddress}
+                  onChange={handleChange}
+                  disabled={!editing}
+                  placeholder="Enter clinic address"
+                />
+              </div>
+            </div>
 
+            <div className={styles.formGroup}>
+              <label>City</label>
               <input
                 name="city"
                 value={formData.city}
                 onChange={handleChange}
                 disabled={!editing}
-                className="w-full border rounded-lg p-3 mt-2 disabled:bg-gray-100"
+                placeholder="Enter city"
               />
             </div>
 
-            <div>
-              <label className="text-sm text-gray-500">State</label>
-
+            <div className={styles.formGroup}>
+              <label>State</label>
               <input
                 name="state"
                 value={formData.state}
                 onChange={handleChange}
                 disabled={!editing}
-                className="w-full border rounded-lg p-3 mt-2 disabled:bg-gray-100"
+                placeholder="Enter state"
               />
             </div>
           </div>
-        </div>
+        </section>
 
         {/* Account Information */}
-
-        <div className="bg-white border rounded-xl p-6 mb-6">
-          <h2 className="text-lg font-bold mb-5">Account Information</h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div>
-              <p className="text-sm text-gray-500">Account Status</p>
-
-              <p className="font-semibold mt-2">{doctor.status}</p>
+        <section className={styles.infoCard}>
+          <div className={styles.cardHeading}>
+            <div className={styles.headingIcon}>
+              <ShieldCheck size={21} />
             </div>
 
             <div>
-              <p className="text-sm text-gray-500">Joining Date</p>
-
-              <p className="font-semibold mt-2">
-                {new Date(doctor.joiningDate).toLocaleDateString("en-IN")}
-              </p>
+              <h2>Account Information</h2>
+              <p>Your account status and registration details.</p>
             </div>
           </div>
-        </div>
 
-        {/* Save and Cancel Buttons */}
+          <div className={styles.infoGrid}>
+            <div className={styles.detailItem}>
+              <label>Account Status</label>
+              <div className={styles.detailValue}>
+                <ShieldCheck size={17} />
+                {doctor.status || "N/A"}
+              </div>
+            </div>
 
+            <div className={styles.detailItem}>
+              <label>Joining Date</label>
+              <div className={styles.detailValue}>
+                <CalendarDays size={17} />
+                {formatDate(doctor.joiningDate)}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Save and Cancel */}
         {editing && (
-          <div className="flex gap-3">
+          <div className={styles.formActions}>
             <button
               type="submit"
               disabled={saving}
-              className="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-lg disabled:opacity-50"
+              className={styles.saveButton}
             >
               <Save size={18} />
               {saving ? "Saving..." : "Save Changes"}
@@ -365,20 +464,11 @@ export default function DoctorProfile() {
 
             <button
               type="button"
-              onClick={() => {
-                setFormData({
-                  name: doctor.name || "",
-                  phoneNo: doctor.phoneNo || "",
-                  profileImage: doctor.profileImage || "",
-                  clinicAddress: doctor.clinicAddress || "",
-                  city: doctor.city || "",
-                  state: doctor.state || "",
-                });
-
-                setEditing(false);
-              }}
-              className="bg-gray-200 px-6 py-3 rounded-lg"
+              onClick={handleCancel}
+              disabled={saving}
+              className={styles.cancelButton}
             >
+              <X size={18} />
               Cancel
             </button>
           </div>

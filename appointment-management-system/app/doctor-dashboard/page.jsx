@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
 import { useSession } from "next-auth/react";
-
 import {
   CalendarDays,
   Clock,
@@ -13,34 +11,31 @@ import {
   Stethoscope,
 } from "lucide-react";
 
+import styles from "@/style/DoctorDashboard.module.css";
+
 export default function DoctorDashboard() {
   const { data: session } = useSession();
 
   const [appointments, setAppointments] = useState([]);
-
   const [loading, setLoading] = useState(true);
-
   const [error, setError] = useState("");
 
   const doctorName = session?.user?.name || "Doctor";
-
   const firstName = doctorName.split(" ")[0];
 
-  // Fetch doctor's appointments
   useEffect(() => {
     const fetchAppointments = async () => {
       try {
         const res = await fetch("/api/doctor/appointments");
-
         const data = await res.json();
 
         if (!res.ok) {
-          throw new Error(data.message);
+          throw new Error(data.message || "Unable to load appointments.");
         }
 
         setAppointments(data.appointments || []);
       } catch (error) {
-        setError(error.message);
+        setError(error.message || "Something went wrong.");
       } finally {
         setLoading(false);
       }
@@ -49,7 +44,7 @@ export default function DoctorDashboard() {
     fetchAppointments();
   }, []);
 
-  // Calculate statistics
+  // Appointment statistics
   const totalAppointments = appointments.length;
 
   const pendingAppointments = appointments.filter(
@@ -65,184 +60,202 @@ export default function DoctorDashboard() {
   ).length;
 
   const cancelledAppointments = appointments.filter(
-    (item) => item.status === "Cancelled",
+    (item) => item.status === "Cancelled" || item.status === "Rejected",
   ).length;
 
-  const rejectedAppointments = appointments.filter(
-    (item) => item.status === "Rejected",
-  ).length;
-
-  // Statistics cards
   const stats = [
     {
       title: "Total Appointments",
       value: totalAppointments,
       icon: CalendarDays,
+      color: "blue",
     },
-
     {
       title: "Pending Appointments",
       value: pendingAppointments,
       icon: Clock,
+      color: "orange",
     },
-
     {
       title: "Confirmed Appointments",
       value: confirmedAppointments,
       icon: CheckCircle,
+      color: "green",
     },
-
     {
       title: "Completed Appointments",
       value: completedAppointments,
       icon: CalendarCheck,
+      color: "purple",
     },
-
     {
       title: "Cancelled Appointments",
-      value: cancelledAppointments + rejectedAppointments,
+      value: cancelledAppointments,
       icon: CalendarX,
+      color: "red",
     },
   ];
 
-  // Today's date
-  const today = new Date();
-
-  const formattedDate = today.toLocaleDateString("en-IN", {
+  const formattedDate = new Date().toLocaleDateString("en-IN", {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
+    timeZone: "Asia/Kolkata",
   });
 
-  // Format date
-  const formatDate = (date) => {
-    return new Date(date).toLocaleDateString("en-IN", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      timeZone: "UTC",
-    });
-  };
+  const formatDate = (date) =>
+    date
+      ? new Date(date).toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          timeZone: "UTC",
+        })
+      : "N/A";
+
+  // Latest five appointments
+  const recentAppointments = [...appointments]
+    .sort(
+      (a, b) =>
+        new Date(b.createdAt || b.appointmentDate) -
+        new Date(a.createdAt || a.appointmentDate),
+    )
+    .slice(0, 5);
 
   return (
-    <div className="p-5 md:p-8 bg-gray-50 min-h-screen">
+    <div className={styles.dashboard}>
       {/* Welcome Section */}
+      <section className={styles.welcome}>
+        <div className={styles.welcomeText}>
+          <p className={styles.eyebrow}>DOCTOR DASHBOARD</p>
 
-      <div className="bg-white p-6 rounded-xl border mb-7">
-        <p className="text-blue-600 font-semibold text-sm">DOCTOR DASHBOARD</p>
+          <h1>Welcome back, Dr. {firstName}! 👋</h1>
 
-        <h1 className="text-2xl md:text-3xl font-bold text-[#091534] mt-2">
-          Welcome back, Dr. {firstName}! 👋
-        </h1>
-
-        <p className="text-gray-500 mt-2">
-          Manage your appointments and patient visits.
-        </p>
-
-        <div className="flex items-center gap-2 mt-5 text-gray-500">
-          <CalendarDays size={18} />
-
-          {formattedDate}
+          <p>
+            Manage your appointments, review patient visits, and keep track of
+            your schedule.
+          </p>
         </div>
-      </div>
 
-      {/* Statistics Heading */}
+        <div className={styles.welcomeDate}>
+          <CalendarDays size={18} />
+          <span>{formattedDate}</span>
+        </div>
+      </section>
 
-      <div className="mb-6">
-        <h2 className="text-xl font-bold text-[#091534]">
-          Appointment Overview
-        </h2>
+      {/* Appointment Overview */}
+      <section className={styles.sectionHeading}>
+        <h2>Appointment Overview</h2>
+        <p>Here's a summary of your appointment activity.</p>
+      </section>
 
-        <p className="text-gray-500 text-sm mt-1">
-          Your real-time appointment summary.
-        </p>
-      </div>
-
-      {/* Loading */}
-
+      {/* Statistics Cards */}
       {loading ? (
-        <div className="bg-white p-8 rounded-xl">Loading statistics...</div>
+        <div className={styles.stateCard}>
+          Loading appointment statistics...
+        </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+        <section className={styles.statsGrid}>
           {stats.map((stat) => {
             const Icon = stat.icon;
 
             return (
-              <div
-                key={stat.title}
-                className="bg-white p-5 rounded-xl border shadow-sm"
-              >
-                <div className="flex items-center justify-between">
-                  <p className="text-gray-500 text-sm">{stat.title}</p>
-
-                  <Icon className="text-blue-600" size={23} />
-                </div>
-
-                <h3 className="text-3xl font-bold text-[#091534] mt-4">
-                  {stat.value}
-                </h3>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Error */}
-
-      {error && <p className="text-red-600 mt-4">{error}</p>}
-
-      {/* Recent Appointments */}
-
-      <div className="bg-white p-6 rounded-xl border mt-7">
-        <h2 className="font-bold text-xl mb-5">Recent Appointments</h2>
-
-        {appointments.length === 0 ? (
-          <p className="text-gray-500">No appointments found.</p>
-        ) : (
-          <div className="space-y-4">
-            {[...appointments]
-              .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-              .slice(0, 5)
-              .map((appointment) => (
-                <div
-                  key={appointment._id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-4"
-                >
-                  <div>
-                    <h3 className="font-semibold">
-                      {appointment.patientId?.name || "Patient"}
-                    </h3>
-
-                    <p className="text-gray-500 text-sm mt-1">
-                      {formatDate(appointment.appointmentDate)}
-                      {" · "}
-                      {appointment.startTime}
-                    </p>
+              <article className={styles.statCard} key={stat.title}>
+                <div className={styles.statTop}>
+                  <div
+                    className={`${styles.statIcon} ${styles[`${stat.color}Icon`]}`}
+                  >
+                    <Icon size={22} />
                   </div>
 
-                  <span className="text-sm font-semibold text-blue-600">
-                    {appointment.status}
-                  </span>
+                  <h4>{stat.title}</h4>
                 </div>
-              ))}
+
+                <h3>{stat.value}</h3>
+                <p>{stat.title}</p>
+              </article>
+            );
+          })}
+        </section>
+      )}
+
+      {error && <p className={styles.errorMessage}>{error}</p>}
+
+      {/* Recent Appointments */}
+      <section className={styles.recentSection}>
+        <div className={styles.recentHeader}>
+          <div>
+            <h2>Recent Appointments</h2>
+            <p>Your latest patient bookings and their current status.</p>
+          </div>
+
+          <span className={styles.countBadge}>{appointments.length} total</span>
+        </div>
+
+        {loading ? (
+          <div className={styles.emptyState}>Loading appointments...</div>
+        ) : recentAppointments.length === 0 ? (
+          <div className={styles.emptyState}>No appointments found yet.</div>
+        ) : (
+          <div className={styles.tableWrapper}>
+            <table className={styles.appointmentTable}>
+              <thead>
+                <tr>
+                  <th>Patient</th>
+                  <th>Appointment Date</th>
+                  <th>Time</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {recentAppointments.map((appointment) => (
+                  <tr key={appointment._id}>
+                    <td>
+                      <div className={styles.patientName}>
+                        <span className={styles.avatar}>
+                          {(appointment.patientId?.name || "P")
+                            .charAt(0)
+                            .toUpperCase()}
+                        </span>
+
+                        {appointment.patientId?.name || "Patient"}
+                      </div>
+                    </td>
+
+                    <td>{formatDate(appointment.appointmentDate)}</td>
+
+                    <td>{appointment.startTime || "—"}</td>
+
+                    <td>
+                      <span
+                        className={`${styles.statusBadge} ${
+                          styles[`status${appointment.status || "Pending"}`]
+                        }`}
+                      >
+                        {appointment.status || "Pending"}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
-      </div>
+      </section>
 
       {/* Doctor Account */}
-
-      <div className="bg-white p-6 rounded-xl border mt-7">
-        <div className="flex items-center gap-3">
-          <Stethoscope className="text-blue-600" size={28} />
-
-          <div>
-            <h2 className="font-bold text-lg text-[#091534]">Doctor Account</h2>
-
-            <p className="text-gray-500 text-sm">{session?.user?.email}</p>
-          </div>
+      <section className={styles.accountCard}>
+        <div className={styles.accountIcon}>
+          <Stethoscope size={24} />
         </div>
-      </div>
+
+        <div>
+          <h2>Doctor Account</h2>
+          <p>{session?.user?.email || "Your account details"}</p>
+        </div>
+      </section>
     </div>
   );
 }

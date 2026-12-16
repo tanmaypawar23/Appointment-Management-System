@@ -1,0 +1,383 @@
+.dashboard {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  color: #17213b;
+}
+
+/* Welcome Banner */
+.welcome {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  background: linear-gradient(120deg, #17213b, #7197ff);
+  color: #fff;
+  padding: 30px;
+  border-radius: 16px;
+  margin-bottom: 28px;
+  box-shadow: 0 8px 25px rgba(76, 124, 246, 0.15);
+}
+
+.welcomeText {
+  min-width: 0;
+}
+
+.eyebrow {
+  margin: 0 0 8px !important;
+  font-size: 11px !important;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: #dce6ff !important;
+}
+
+.welcome h1 {
+  font-size: 27px;
+  margin: 0 0 10px;
+  font-weight: 700;
+}
+
+.welcomeText > p:last-child {
+  margin: 0;
+  font-size: 14px;
+  opacity: 0.92;
+}
+
+.welcomeDate {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: rgba(255, 255, 255, 0.17);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* Section Heading */
+.sectionHeading {
+  margin: 0 0 18px;
+}
+
+.sectionHeading h2 {
+  font-size: 19px;
+  margin: 0 0 5px;
+  font-weight: 700;
+  color: #17213b;
+}
+
+.sectionHeading p {
+  font-size: 13px;
+  color: #7b8498;
+  margin: 0;
+}
+
+/* Statistics Grid */
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 32px;
+}
+
+.statCard {
+  background: #fff;
+  padding: 22px;
+  border-radius: 14px;
+  border: 1px solid #edf0f5;
+  box-shadow: 0 3px 12px rgba(23, 33, 59, 0.04);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.statCard:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(23, 33, 59, 0.08);
+}
+
+.statTop {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.statTop h4 {
+  margin: 0;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.statIcon {
+  width: 45px;
+  height: 45px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.blueIcon {
+  background: #edf3ff;
+  color: #4c7cf6;
+}
+
+.purpleIcon {
+  background: #f1edff;
+  color: #7955d9;
+}
+
+.greenIcon {
+  background: #eaf8f1;
+  color: #269b65;
+}
+
+.orangeIcon {
+  background: #fff4e8;
+  color: #d78b35;
+}
+
+.redIcon {
+  background: #fff0f0;
+  color: #dc5b63;
+}
+
+.statCard h3 {
+  font-size: 29px;
+  margin: 0 0 5px;
+  font-weight: 700;
+  color: #17213b;
+}
+
+.statCard > p {
+  font-size: 13px;
+  margin: 0;
+  color: #7b8498;
+}
+
+/* Recent Appointments */
+.recentSection {
+  background: #fff;
+  border-radius: 14px;
+  border: 1px solid #edf0f5;
+  padding: 24px;
+  box-shadow: 0 3px 12px rgba(23, 33, 59, 0.04);
+}
+
+.recentHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.recentHeader h2 {
+  font-size: 19px;
+  margin: 0 0 5px;
+  font-weight: 700;
+}
+
+.recentHeader p {
+  color: #7b8498;
+  font-size: 13px;
+  margin: 0;
+}
+
+.countBadge {
+  display: inline-block;
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: #edf3ff;
+  color: #4c7cf6;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Table */
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.appointmentTable {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 620px;
+}
+
+.appointmentTable th {
+  text-align: left;
+  padding: 14px 12px;
+  font-size: 12px;
+  color: #7b8498;
+  font-weight: 600;
+  background: #f8faff;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.appointmentTable td {
+  padding: 15px 12px;
+  font-size: 13px;
+  border-bottom: 1px solid #f0f2f6;
+  color: #475569;
+}
+
+.appointmentTable tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.patientName {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 600;
+  color: #17213b;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #edf3ff;
+  color: #4c7cf6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+/* Appointment Status */
+.statusBadge {
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 20px;
+  background: #edf3ff;
+  color: #4c7cf6;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.statusPending {
+  background: #fff4e8;
+  color: #c47a20;
+}
+
+.statusConfirmed {
+  background: #eaf8f1;
+  color: #269b65;
+}
+
+.statusCompleted {
+  background: #edf3ff;
+  color: #4c7cf6;
+}
+
+.statusCancelled,
+.statusRejected {
+  background: #fff0f0;
+  color: #dc5b63;
+}
+
+/* Empty and Loading States */
+.emptyState,
+.stateCard {
+  text-align: center;
+  padding: 35px 15px;
+  color: #7b8498;
+  font-size: 14px;
+  background: #fff;
+  border: 1px solid #edf0f5;
+  border-radius: 14px;
+}
+
+.errorMessage {
+  color: #c62828;
+  background: #fff0f0;
+  border: 1px solid #ffd6d6;
+  border-radius: 10px;
+  padding: 12px 15px;
+  margin: 0 0 20px;
+  font-size: 13px;
+}
+
+/* Doctor Account */
+.accountCard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #fff;
+  border: 1px solid #edf0f5;
+  border-radius: 14px;
+  padding: 20px 24px;
+  margin-top: 24px;
+  box-shadow: 0 3px 12px rgba(23, 33, 59, 0.04);
+}
+
+.accountIcon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #4c7cf6;
+  background: #edf3ff;
+}
+
+.accountCard h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #17213b;
+}
+
+.accountCard p {
+  margin: 0;
+  font-size: 13px;
+  color: #7b8498;
+}
+
+/* Responsive Design */
+@media (max-width: 1100px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .welcome {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 23px;
+  }
+
+  .welcome h1 {
+    font-size: 22px;
+  }
+
+  .welcomeDate {
+    white-space: normal;
+  }
+
+  .statsGrid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .recentSection {
+    padding: 18px;
+  }
+
+  .recentHeader {
+    align-items: flex-start;
+  }
+}

@@ -11,32 +11,22 @@ import {
   Stethoscope,
   IndianRupee,
   RefreshCw,
-  Eye,
+  UserRound,
 } from "lucide-react";
 
-import styles from "@/style/MyAppointments.module.css";
+import styles from "@/style/MyAppointments_User.module.css";
 
 export default function MyAppointments() {
   const { data: session, status } = useSession();
-
   const router = useRouter();
 
-  // Store appointments received from backend
   const [appointments, setAppointments] = useState([]);
-
-  // Loading state
   const [loading, setLoading] = useState(true);
-
-  // Store error message
   const [error, setError] = useState("");
-
-  // Store which appointment is being cancelled
   const [cancelingId, setCancelingId] = useState(null);
-
-  // Store cancellation error
   const [cancelError, setCancelError] = useState("");
 
-  // Fetch appointments from backend
+  // Fetch appointments
   useEffect(() => {
     if (status === "loading") return;
 
@@ -57,18 +47,15 @@ export default function MyAppointments() {
         setError("");
 
         const res = await fetch("/api/appointment");
-
         const data = await res.json();
 
         if (!res.ok) {
           throw new Error(data.message || "Failed to fetch appointments");
         }
 
-        // Store appointments in state
         setAppointments(data.appointments || []);
       } catch (error) {
         console.log("Fetch Appointment Error:", error);
-
         setError(error.message);
       } finally {
         setLoading(false);
@@ -78,45 +65,41 @@ export default function MyAppointments() {
     fetchAppointments();
   }, [status, session, router]);
 
-  // Cancel appointment function
+  // Sort appointments: latest appointment date first
+  const sortedAppointments = [...appointments].sort(
+    (a, b) =>
+      new Date(b.appointmentDate).getTime() -
+      new Date(a.appointmentDate).getTime(),
+  );
+
+  // Cancel appointment
   const cancelAppointment = async (appointmentId) => {
-    // Step 1: Ask for confirmation
     const confirmed = window.confirm(
       "Are you sure you want to cancel this appointment?",
     );
 
-    if (!confirmed) {
-      return;
-    }
+    if (!confirmed) return;
 
     try {
-      // Step 2: Show loading state
       setCancelingId(appointmentId);
-
       setCancelError("");
 
-      // Step 3: Call PATCH API
       const res = await fetch(`/api/appointment?id=${appointmentId}`, {
         method: "PATCH",
-
         headers: {
           "Content-Type": "application/json",
         },
-
         body: JSON.stringify({
           cancellationReason: "Cancelled by patient",
         }),
       });
 
-      // Step 4: Get response
       const data = await res.json();
 
-      // Step 5: Check API response
       if (!res.ok) {
         throw new Error(data.message || "Failed to cancel appointment");
       }
 
-      // Step 6: Update frontend appointment state
       setAppointments((previousAppointments) =>
         previousAppointments.map((appointment) =>
           appointment._id === appointmentId
@@ -129,34 +112,32 @@ export default function MyAppointments() {
         ),
       );
 
-      // Step 7: Show success message
       alert("Appointment cancelled successfully!");
     } catch (error) {
       console.log("Cancel Appointment Error:", error);
-
       setCancelError(error.message);
     } finally {
-      // Step 8: Remove loading state
       setCancelingId(null);
     }
   };
 
-  // Format appointment date
+  // Format date
   const formatDate = (date) => {
+    if (!date) return "Not available";
+
     return new Date(date).toLocaleDateString("en-IN", {
       day: "numeric",
-      month: "long",
+      month: "short",
       year: "numeric",
       timeZone: "UTC",
     });
   };
 
-  // Convert 24-hour time into 12-hour time
+  // Format time
   const formatTime = (time) => {
-    if (!time) return "";
+    if (!time) return "Not available";
 
     const [hours, minutes] = time.split(":");
-
     const date = new Date();
 
     date.setHours(Number(hours), Number(minutes));
@@ -168,7 +149,7 @@ export default function MyAppointments() {
     });
   };
 
-  // Get status CSS class
+  // Status badge
   const getStatusClass = (status) => {
     switch (status) {
       case "Confirmed":
@@ -195,6 +176,7 @@ export default function MyAppointments() {
   if (status === "loading" || loading) {
     return (
       <div className={styles.centerMessage}>
+        <RefreshCw className={styles.loaderIcon} size={25} />
         <p>Loading your appointments...</p>
       </div>
     );
@@ -211,13 +193,14 @@ export default function MyAppointments() {
 
   return (
     <div className={styles.container}>
-      {/* Page Heading */}
-
+      {/* Page Header */}
       <div className={styles.header}>
         <div>
+          <span className={styles.eyebrow}>APPOINTMENT MANAGEMENT</span>
+
           <h1>My Appointments</h1>
 
-          <p>View and manage your booked doctor appointments.</p>
+          <p>View and manage all your doctor appointments.</p>
         </div>
 
         <button
@@ -229,18 +212,24 @@ export default function MyAppointments() {
       </div>
 
       {/* Appointment Count */}
-
       <div className={styles.summary}>
-        <h3>Total Appointments</h3>
+        <div className={styles.summaryIcon}>
+          <CalendarDays size={21} />
+        </div>
 
-        <h2>{appointments.length}</h2>
+        <div>
+          <p>Total Appointments</p>
+          <h2>{appointments.length}</h2>
+        </div>
       </div>
 
-      {/* No Appointments */}
+      {/* Cancellation Error */}
+      {cancelError && <div className={styles.cancelError}>{cancelError}</div>}
 
+      {/* No Appointments */}
       {appointments.length === 0 ? (
         <div className={styles.emptyState}>
-          <CalendarDays size={55} />
+          <CalendarDays size={48} />
 
           <h2>No Appointments Found</h2>
 
@@ -254,27 +243,34 @@ export default function MyAppointments() {
           </button>
         </div>
       ) : (
-        /* Display Appointments */
+        <>
+          {/* Appointment List */}
+          <div className={styles.listHeading}>
+            <h2>Recent Appointments</h2>
+            <span>{appointments.length} appointments</span>
+          </div>
 
-        <div className={styles.appointmentList}>
-          {appointments.map((appointment) => {
-            const doctor = appointment.doctorId;
+          <div className={styles.appointmentList}>
+            {sortedAppointments.map((appointment) => {
+              const doctor = appointment.doctorId;
 
-            return (
-              <div className={styles.appointmentCard} key={appointment._id}>
-                {/* Doctor Information */}
+              return (
+                <div className={styles.appointmentCard} key={appointment._id}>
+                  {/* Doctor Information */}
+                  <div className={styles.cardHeader}>
+                    <div className={styles.doctorSection}>
+                      <img
+                        src={doctor?.profileImage || "/default-doctor.png"}
+                        alt={doctor?.name || "Doctor"}
+                        className={styles.doctorImage}
+                      />
 
-                <div className={styles.doctorSection}>
-                  <img
-                    src={doctor?.profileImage || "/default-doctor.png"}
-                    alt={doctor?.name || "Doctor"}
-                    className={styles.doctorImage}
-                  />
+                      <div className={styles.doctorInfo}>
+                        <h3>Dr. {doctor?.name || "Doctor unavailable"}</h3>
 
-                  <div className={styles.doctorInfo}>
-                    <h2>Dr. {doctor?.name || "Doctor unavailable"}</h2>
-
-                    <p>{doctor?.specialization || "Not available"}</p>
+                        <p>{doctor?.specialization || "Not available"}</p>
+                      </div>
+                    </div>
 
                     <span
                       className={`${styles.status} ${getStatusClass(
@@ -284,115 +280,109 @@ export default function MyAppointments() {
                       {appointment.status}
                     </span>
                   </div>
-                </div>
 
-                {/* Appointment Details */}
+                  {/* Appointment Details */}
+                  <div className={styles.details}>
+                    <div className={styles.detailItem}>
+                      <CalendarDays size={17} />
 
-                <div className={styles.details}>
-                  <div className={styles.detailItem}>
-                    <CalendarDays size={19} />
+                      <div>
+                        <span>Appointment Date</span>
+                        <strong>
+                          {formatDate(appointment.appointmentDate)}
+                        </strong>
+                      </div>
+                    </div>
 
-                    <div>
-                      <span>Appointment Date</span>
+                    <div className={styles.detailItem}>
+                      <Clock size={17} />
 
-                      <strong>{formatDate(appointment.appointmentDate)}</strong>
+                      <div>
+                        <span>Appointment Time</span>
+                        <strong>
+                          {formatTime(appointment.startTime)}
+                          {" - "}
+                          {formatTime(appointment.endTime)}
+                        </strong>
+                      </div>
+                    </div>
+
+                    <div className={styles.detailItem}>
+                      <Stethoscope size={17} />
+
+                      <div>
+                        <span>Appointment Type</span>
+                        <strong>
+                          {appointment.appointmentType || "Not available"}
+                        </strong>
+                      </div>
+                    </div>
+
+                    <div className={styles.detailItem}>
+                      <IndianRupee size={17} />
+
+                      <div>
+                        <span>Consultation Fee</span>
+                        <strong>₹{appointment.consultationFee ?? 0}</strong>
+                      </div>
+                    </div>
+
+                    <div className={styles.detailItem}>
+                      <MapPin size={17} />
+
+                      <div>
+                        <span>Hospital / Clinic</span>
+                        <strong>
+                          {doctor?.hospitalName || "Not available"}
+                        </strong>
+                      </div>
+                    </div>
+
+                    <div className={styles.detailItem}>
+                      <UserRound size={17} />
+
+                      <div>
+                        <span>Payment Status</span>
+                        <strong>
+                          {appointment.paymentStatus || "Not available"}
+                        </strong>
+                      </div>
                     </div>
                   </div>
 
-                  <div className={styles.detailItem}>
-                    <Clock size={19} />
-
-                    <div>
-                      <span>Appointment Time</span>
-
-                      <strong>
-                        {formatTime(appointment.startTime)}
-                        {" - "}
-                        {formatTime(appointment.endTime)}
-                      </strong>
+                  {/* Appointment Reason */}
+                  {appointment.reason && (
+                    <div className={styles.reason}>
+                      <strong>Reason:</strong>
+                      <p>{appointment.reason}</p>
                     </div>
-                  </div>
+                  )}
 
-                  <div className={styles.detailItem}>
-                    <Stethoscope size={19} />
+                  {/* Card Footer */}
+                  <div className={styles.cardFooter}>
+                    <span>
+                      Payment Method:{" "}
+                      {appointment.paymentMethod || "Not available"}
+                    </span>
 
-                    <div>
-                      <span>Appointment Type</span>
-
-                      <strong>{appointment.appointmentType}</strong>
-                    </div>
-                  </div>
-
-                  <div className={styles.detailItem}>
-                    <IndianRupee size={19} />
-
-                    <div>
-                      <span>Consultation Fee</span>
-
-                      <strong>₹{appointment.consultationFee}</strong>
-                    </div>
-                  </div>
-
-                  <div className={styles.detailItem}>
-                    <MapPin size={19} />
-
-                    <div>
-                      <span>Hospital / Clinic</span>
-
-                      <strong>{doctor?.hospitalName || "Not available"}</strong>
-                    </div>
+                    {/* Cancel Button */}
+                    {appointment.status === "Pending" && (
+                      <button
+                        className={styles.cancelButton}
+                        onClick={() => cancelAppointment(appointment._id)}
+                        disabled={cancelingId === appointment._id}
+                      >
+                        {cancelingId === appointment._id
+                          ? "Cancelling..."
+                          : "Cancel Appointment"}
+                      </button>
+                    )}
                   </div>
                 </div>
-
-                {/* Appointment Reason */}
-
-                <div className={styles.reason}>
-                  <strong>Reason:</strong>
-
-                  <p>{appointment.reason}</p>
-                </div>
-
-                {/* Payment Information */}
-
-                <div className={styles.footer}>
-                  <span>Payment: {appointment.paymentStatus}</span>
-
-                  <span>Payment Method: {appointment.paymentMethod}</span>
-                </div>
-                {/* View Details Button */}
-
-                <div className={styles.actionSection}>
-                  <button
-                    className={styles.detailsButton}
-                    onClick={() =>
-                      router.push(
-                        `/dashboard/my-appointments/${appointment._id}`,
-                      )
-                    }
-                  >
-                    <Eye size={18} />
-                    View Details
-                  </button>
-                </div>
-                {/* Cancel Appointment Button */}
-
-                {appointment.status === "Pending" && (
-                  <div className={styles.cancelSection}>
-                    <button
-                      className={styles.cancelButton}
-                      onClick={() => cancelAppointment(appointment._id)}
-                      disabled={cancelingId === appointment._id}
-                    >
-                      {cancelingId === appointment._id
-                        ? "Cancelling..."
-                        : "Cancel Appointment"}
-                    </button>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        </>
       )}
     </div>
   );

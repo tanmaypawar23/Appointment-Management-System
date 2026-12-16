@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+
 import {
   ArrowLeft,
   MapPin,
@@ -10,220 +11,272 @@ import {
   CalendarDays,
   Clock,
   Stethoscope,
+  GraduationCap,
+  Building2,
+  IndianRupee,
+  CheckCircle,
+  CalendarCheck,
+  User,
+  FileText,
+  ShieldCheck,
 } from "lucide-react";
+
+import styles from "@/style/AppointmentBooking.module.css";
 
 export default function DoctorDetails() {
   const { id } = useParams();
 
   const [doctor, setDoctor] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  // Fetch selected doctor
   useEffect(() => {
     const getDoctor = async () => {
       try {
         const res = await fetch(`/api/doctor/${id}`);
         const data = await res.json();
 
-        if (res.ok) {
-          setDoctor(data.doctor);
-        } else {
-          alert(data.message);
+        if (!res.ok) {
+          throw new Error(data.message || "Failed to fetch doctor.");
         }
+
+        setDoctor(data.doctor);
       } catch (error) {
-        console.log(error);
+        setError(error.message);
       } finally {
         setLoading(false);
       }
     };
 
-    if (id) {
-      getDoctor();
-    }
+    if (id) getDoctor();
   }, [id]);
 
   if (loading) {
-    return <div className="p-8">Loading doctor details...</div>;
+    return (
+      <div className={styles.stateContainer}>
+        <div className={styles.loader}></div>
+        <p>Loading doctor information...</p>
+      </div>
+    );
   }
 
   if (!doctor) {
-    return <div className="p-8">Doctor not found.</div>;
+    return (
+      <div className={styles.stateContainer}>
+        <h2>Doctor Not Found</h2>
+        <p>{error || "Doctor information is unavailable."}</p>
+        <Link href="/dashboard/book-appointment">Back to Doctors</Link>
+      </div>
+    );
   }
 
   if (doctor.status !== "Active") {
-    return <div className="p-8">This doctor is currently unavailable.</div>;
+    return (
+      <div className={styles.stateContainer}>
+        <h2>Doctor Currently Unavailable</h2>
+        <p>Please choose another doctor.</p>
+        <Link href="/dashboard/book-appointment">Back to Doctors</Link>
+      </div>
+    );
   }
 
   return (
-    <div className="p-4 md:p-8">
-      {/* Back Button */}
-      <Link
-        href="/dashboard/book-appointment"
-        className="flex items-center gap-2 text-gray-600 mb-6"
-      >
+    <div className={styles.dashboard}>
+      {/* Back Navigation */}
+      <Link href="/dashboard/book-appointment" className={styles.backButton}>
         <ArrowLeft size={18} />
         Back to Doctors
       </Link>
 
+      {/* Booking Hero */}
+      <section className={styles.hero}>
+        <div className={styles.heroContent}>
+          <span className={styles.heroTag}>
+            <ShieldCheck size={15} />
+            VERIFIED DOCTOR
+          </span>
+
+          <h1>Book Your Consultation</h1>
+
+          <p>
+            Choose your preferred date and time and schedule your appointment
+            with ease.
+          </p>
+        </div>
+
+        <CalendarCheck size={85} className={styles.heroIcon} />
+      </section>
+
       {/* Doctor Profile */}
-      <div className="bg-white border rounded-2xl p-6 shadow-sm">
-        <div className="flex flex-col md:flex-row gap-6 items-center">
-          {doctor.profileImage ? (
-            <img
-              src={doctor.profileImage}
-              alt={doctor.name}
-              className="w-40 h-40 rounded-xl object-cover"
-            />
-          ) : (
-            <div className="w-40 h-40 rounded-xl bg-blue-50 flex items-center justify-center">
-              <Stethoscope size={60} className="text-[#4c7cf6]" />
+      <section className={styles.doctorCard}>
+        <div className={styles.doctorProfile}>
+          <div className={styles.doctorImageWrapper}>
+            {doctor.profileImage ? (
+              <img
+                src={doctor.profileImage}
+                alt={doctor.name}
+                className={styles.doctorImage}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.style.display = "none";
+                }}
+              />
+            ) : (
+              <Stethoscope size={55} />
+            )}
+          </div>
+
+          <div className={styles.doctorInfo}>
+            <span className={styles.doctorLabel}>YOUR SELECTED DOCTOR</span>
+
+            <h2>Dr. {doctor.name}</h2>
+
+            <p className={styles.specialization}>{doctor.specialization}</p>
+
+            <div className={styles.doctorMeta}>
+              <span>
+                <BriefcaseMedical size={16} />
+                {doctor.experience ?? 0} Years Experience
+              </span>
+
+              <span>
+                <MapPin size={16} />
+                {doctor.city}, {doctor.state}
+              </span>
             </div>
-          )}
 
-          <div>
-            <h1 className="text-3xl font-bold text-[#091534]">
-              Dr. {doctor.name}
-            </h1>
-
-            <p className="text-[#4c7cf6] font-semibold mt-2">
-              {doctor.specialization}
-            </p>
-
-            <p className="text-gray-500 mt-2">
-              {doctor.qualification?.join(", ")}
-            </p>
-
-            <p className="text-gray-500 mt-2 flex items-center gap-2">
-              <BriefcaseMedical size={18} />
-              {doctor.experience} Years Experience
-            </p>
-
-            <p className="text-gray-500 mt-2 flex items-center gap-2">
-              <MapPin size={18} />
-              {doctor.city}, {doctor.state}
+            <p className={styles.qualification}>
+              <GraduationCap size={16} />
+              {doctor.qualification?.join(", ") || "N/A"}
             </p>
           </div>
         </div>
-      </div>
 
-      {/* Professional Information */}
-      <div className="bg-white border rounded-2xl p-6 mt-6">
-        <h2 className="text-xl font-bold text-[#091534] mb-5">
-          Hospital Information
-        </h2>
-
-        <div className="grid md:grid-cols-2 gap-5">
-          <div>
-            <p className="text-gray-500 text-sm">Hospital Name</p>
-            <p className="font-semibold mt-1">{doctor.hospitalName}</p>
-          </div>
-
-          <div>
-            <p className="text-gray-500 text-sm">Clinic Address</p>
-            <p className="font-semibold mt-1">{doctor.clinicAddress}</p>
-          </div>
-
-          <div>
-            <p className="text-gray-500 text-sm">Doctor Type</p>
-            <p className="font-semibold mt-1">{doctor.doctorType}</p>
-          </div>
-
-          <div>
-            <p className="text-gray-500 text-sm">Qualification</p>
-            <p className="font-semibold mt-1">
-              {doctor.qualification?.join(", ")}
-            </p>
-          </div>
+        <div className={styles.feeHighlight}>
+          <span>Consultation starts from</span>
+          <h3>₹{doctor.consultationFee ?? 0}</h3>
+          <p>Per appointment</p>
         </div>
-      </div>
+      </section>
 
-      {/* Consultation Information */}
-      <div className="bg-white border rounded-2xl p-6 mt-6">
-        <h2 className="text-xl font-bold text-[#091534] mb-5">
-          Consultation Information
-        </h2>
-
-        <div className="grid md:grid-cols-3 gap-5">
-          <div>
-            <p className="text-gray-500 text-sm">Consultation Fee</p>
-            <p className="text-xl font-bold text-[#4c7cf6]">
-              ₹{doctor.consultationFee}
-            </p>
+      {/* Doctor Information */}
+      <div className={styles.detailsGrid}>
+        <section className={styles.infoCard}>
+          <div className={styles.cardHeading}>
+            <Building2 size={20} />
+            <h2>Hospital Information</h2>
           </div>
 
-          <div>
-            <p className="text-gray-500 text-sm">Follow-up Fee</p>
-            <p className="text-xl font-bold">₹{doctor.followUpFee}</p>
+          <div className={styles.detailItem}>
+            <label>Hospital Name</label>
+            <p>{doctor.hospitalName || "N/A"}</p>
           </div>
 
-          <div>
-            <p className="text-gray-500 text-sm">Appointment Duration</p>
-            <p className="text-xl font-bold">
-              {doctor.appointmentDuration} Minutes
-            </p>
+          <div className={styles.detailItem}>
+            <label>Clinic Address</label>
+            <p>{doctor.clinicAddress || "N/A"}</p>
           </div>
-        </div>
+
+          <div className={styles.detailItem}>
+            <label>Doctor Type</label>
+            <p>{doctor.doctorType || "N/A"}</p>
+          </div>
+        </section>
+
+        <section className={styles.infoCard}>
+          <div className={styles.cardHeading}>
+            <IndianRupee size={20} />
+            <h2>Consultation Details</h2>
+          </div>
+
+          <div className={styles.feeRow}>
+            <span>New Appointment</span>
+            <strong>₹{doctor.consultationFee ?? 0}</strong>
+          </div>
+
+          <div className={styles.feeRow}>
+            <span>Follow-up Appointment</span>
+            <strong>₹{doctor.followUpFee ?? 0}</strong>
+          </div>
+
+          <div className={styles.feeRow}>
+            <span>Appointment Duration</span>
+            <strong>{doctor.appointmentDuration ?? 0} Minutes</strong>
+          </div>
+        </section>
       </div>
 
       {/* Doctor Availability */}
-      <div className="bg-white border rounded-2xl p-6 mt-6">
-        <h2 className="text-xl font-bold text-[#091534] mb-5">
-          Doctor Availability
-        </h2>
+      <section className={styles.availabilityCard}>
+        <div className={styles.cardHeading}>
+          <CalendarDays size={21} />
+          <div>
+            <h2>Doctor Availability</h2>
+            <p>Check the doctor's weekly schedule.</p>
+          </div>
+        </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left">
-            <thead className="bg-gray-100">
+        <div className={styles.tableWrapper}>
+          <table className={styles.availabilityTable}>
+            <thead>
               <tr>
-                <th className="p-3">Day</th>
-                <th className="p-3">Start Time</th>
-                <th className="p-3">End Time</th>
-                <th className="p-3">Break</th>
-                <th className="p-3">Status</th>
+                <th>Day</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Break</th>
+                <th>Status</th>
               </tr>
             </thead>
 
             <tbody>
               {doctor.availability?.map((item, index) => (
-                <tr key={item._id || index} className="border-b">
-                  <td className="p-3">{item.day}</td>
-
-                  <td className="p-3">{item.startTime}</td>
-
-                  <td className="p-3">{item.endTime}</td>
-
-                  <td className="p-3">
+                <tr key={item._id || index}>
+                  <td>{item.day}</td>
+                  <td>{item.startTime}</td>
+                  <td>{item.endTime}</td>
+                  <td>
                     {item.breakStartTime && item.breakEndTime
                       ? `${item.breakStartTime} - ${item.breakEndTime}`
                       : "No Break"}
                   </td>
-
-                  <td className="p-3">
-                    {item.isAvailable ? (
-                      <span className="text-green-600">Available</span>
-                    ) : (
-                      <span className="text-red-600">Unavailable</span>
-                    )}
+                  <td>
+                    <span
+                      className={
+                        item.isAvailable ? styles.available : styles.unavailable
+                      }
+                    >
+                      {item.isAvailable ? "Available" : "Unavailable"}
+                    </span>
                   </td>
                 </tr>
               ))}
+
+              {(!doctor.availability || doctor.availability.length === 0) && (
+                <tr>
+                  <td colSpan="5">No availability schedule found.</td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
 
       {/* Booking Form */}
       <BookingForm doctor={doctor} />
     </div>
   );
-  i;
 }
+
+// ======================================
+// APPOINTMENT BOOKING FORM
+// ======================================
 
 function BookingForm({ doctor }) {
   const [appointmentDate, setAppointmentDate] = useState("");
   const [startTime, setStartTime] = useState("");
   const [slots, setSlots] = useState([]);
   const [slotsLoading, setSlotsLoading] = useState(false);
+
   const [appointmentType, setAppointmentType] = useState("New");
   const [reason, setReason] = useState("");
   const [symptoms, setSymptoms] = useState("");
@@ -232,15 +285,14 @@ function BookingForm({ doctor }) {
   const [message, setMessage] = useState("");
   const [success, setSuccess] = useState(false);
 
-  // Get today's date in YYYY-MM-DD format
   const today = new Date().toLocaleDateString("en-CA");
 
-  // Fetch available slots whenever appointment date changes
+  // Fetch available slots
   useEffect(() => {
     const getAvailableSlots = async () => {
-      // Clear previously selected time
       setStartTime("");
       setSlots([]);
+      setMessage("");
 
       if (!appointmentDate) return;
 
@@ -253,19 +305,13 @@ function BookingForm({ doctor }) {
 
         const data = await res.json();
 
-        console.log("Slot API Status:", res.status);
-        console.log("Slot API Response:", data);
-
         if (!res.ok) {
-          setSlots([]);
-          setMessage(data.message || "Unable to fetch slots");
-          return;
+          throw new Error(data.message || "Unable to fetch slots");
         }
 
         setSlots(data.slots || []);
       } catch (error) {
-        console.log("Error fetching slots:", error);
-        setSlots([]);
+        setMessage(error.message);
       } finally {
         setSlotsLoading(false);
       }
@@ -274,8 +320,37 @@ function BookingForm({ doctor }) {
     getAvailableSlots();
   }, [appointmentDate, doctor._id]);
 
+  // Format slot time
+  const formatTime = (time) => {
+    if (!time) return "";
+
+    const [hours, minutes] = time.split(":");
+    const date = new Date();
+
+    date.setHours(Number(hours), Number(minutes), 0, 0);
+
+    return date.toLocaleTimeString("en-IN", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
+  };
+
+  // Calculate fee
+  const consultationFee =
+    appointmentType === "Follow-up"
+      ? doctor.followUpFee
+      : doctor.consultationFee;
+
+  // Booking submission
   const bookAppointment = async (e) => {
     e.preventDefault();
+
+    if (!appointmentDate || !startTime) {
+      setMessage("Please select appointment date and time.");
+      setSuccess(false);
+      return;
+    }
 
     setLoading(true);
     setMessage("");
@@ -284,11 +359,9 @@ function BookingForm({ doctor }) {
     try {
       const res = await fetch("/api/appointment", {
         method: "POST",
-
         headers: {
           "Content-Type": "application/json",
         },
-
         body: JSON.stringify({
           doctorId: doctor._id,
           appointmentDate,
@@ -302,21 +375,20 @@ function BookingForm({ doctor }) {
       const data = await res.json();
 
       if (!res.ok) {
-        setMessage(data.message || "Booking failed");
+        setMessage(data.message || "Booking failed.");
         return;
       }
 
       setSuccess(true);
-      setMessage("Appointment booked successfully!");
+      setMessage("Your appointment has been booked successfully!");
 
-      // Clear form
       setAppointmentDate("");
       setStartTime("");
       setAppointmentType("New");
       setReason("");
       setSymptoms("");
+      setSlots([]);
     } catch (error) {
-      console.log(error);
       setMessage("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
@@ -324,169 +396,284 @@ function BookingForm({ doctor }) {
   };
 
   return (
-    <div className="bg-white border rounded-2xl p-6 mt-6">
-      <h2 className="text-2xl font-bold text-[#091534]">
-        Book Your Appointment
-      </h2>
-
-      <p className="text-gray-500 mt-2 mb-6">
-        Select your preferred date and time.
-      </p>
-
-      {/* Booking Form */}
-      <form onSubmit={bookAppointment} className="space-y-5">
-        {/* Appointment Date */}
-        <div>
-          <label className="block font-medium mb-2">Appointment Date *</label>
-
-          <input
-            type="date"
-            required
-            min={today}
-            value={appointmentDate}
-            onChange={(e) => {
-              setAppointmentDate(e.target.value);
-              setStartTime("");
-            }}
-            className="w-full border rounded-lg p-3 outline-none focus:border-[#4c7cf6]"
-          />
+    <section className={styles.bookingCard} id="booking">
+      {/* Booking Heading */}
+      <div className={styles.bookingHeader}>
+        <div className={styles.bookingIcon}>
+          <CalendarCheck size={26} />
         </div>
 
-        {/* Available Appointment Time Slots */}
         <div>
-          <label className="block font-medium mb-3">
-            Select Appointment Time *
-          </label>
+          <span className={styles.bookingEyebrow}>YOUR HEALTH MATTERS</span>
+          <h2>Book Your Appointment</h2>
+          <p>Complete the following steps to book your visit.</p>
+        </div>
+      </div>
 
-          {/* Loading */}
-          {slotsLoading ? (
-            <p className="text-gray-500">Loading available slots...</p>
-          ) : !appointmentDate ? (
-            <p className="text-gray-500">
-              Please select appointment date first.
-            </p>
+      {/* Booking Steps */}
+      <div className={styles.steps}>
+        <div className={styles.step}>
+          <span className={styles.stepNumber}>1</span>
+          <span>Choose Date</span>
+        </div>
+
+        <div className={styles.stepLine}></div>
+
+        <div className={styles.step}>
+          <span className={styles.stepNumber}>2</span>
+          <span>Select Time</span>
+        </div>
+
+        <div className={styles.stepLine}></div>
+
+        <div className={styles.step}>
+          <span className={styles.stepNumber}>3</span>
+          <span>Confirm</span>
+        </div>
+      </div>
+
+      <form onSubmit={bookAppointment}>
+        {/* Date Selection */}
+        <div className={styles.formSection}>
+          <div className={styles.formSectionHeading}>
+            <div className={styles.sectionIcon}>
+              <CalendarDays size={20} />
+            </div>
+
+            <div>
+              <h3>Choose Appointment Date</h3>
+              <p>Select your preferred date.</p>
+            </div>
+          </div>
+
+          <div className={styles.formGroup}>
+            <label>Appointment Date *</label>
+
+            <input
+              type="date"
+              required
+              min={today}
+              value={appointmentDate}
+              onChange={(e) => {
+                setAppointmentDate(e.target.value);
+                setStartTime("");
+              }}
+              className={styles.input}
+            />
+          </div>
+        </div>
+
+        {/* Time Slots */}
+        <div className={styles.formSection}>
+          <div className={styles.formSectionHeading}>
+            <div className={styles.sectionIcon}>
+              <Clock size={20} />
+            </div>
+
+            <div>
+              <h3>Choose Available Time</h3>
+              <p>Select one available appointment slot.</p>
+            </div>
+          </div>
+
+          {!appointmentDate ? (
+            <div className={styles.slotMessage}>
+              <CalendarDays size={24} />
+              <p>Please select a date to see available time slots.</p>
+            </div>
+          ) : slotsLoading ? (
+            <div className={styles.slotMessage}>
+              <div className={styles.smallLoader}></div>
+              <p>Checking available time slots...</p>
+            </div>
           ) : slots.length === 0 ? (
-            <p className="text-red-500">
-              No available slots for this date. Please select another date.
-            </p>
+            <div className={styles.noSlots}>
+              <Clock size={23} />
+              <p>
+                No available slots for this date. Please choose another date.
+              </p>
+            </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+            <div className={styles.slotGrid}>
               {slots.map((slot) => {
-                const isSelected = startTime === slot.startTime;
+                const selected = startTime === slot.startTime;
 
                 return (
                   <button
                     key={slot.startTime}
                     type="button"
                     onClick={() => setStartTime(slot.startTime)}
-                    className={`border rounded-lg p-3 font-medium transition
-              ${
-                isSelected
-                  ? "bg-[#4c7cf6] text-white border-[#4c7cf6]"
-                  : "bg-white text-gray-700 border-gray-300 hover:border-[#4c7cf6]"
-              }`}
+                    className={`${styles.slotButton} ${
+                      selected ? styles.selectedSlot : ""
+                    }`}
                   >
-                    {new Date(
-                      `2000-01-01T${slot.startTime}:00`,
-                    ).toLocaleTimeString("en-IN", {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                      hour12: true,
-                    })}
+                    {selected && <CheckCircle size={15} />}
+                    {formatTime(slot.startTime)}
                   </button>
                 );
               })}
             </div>
           )}
 
-          <p className="text-xs text-gray-500 mt-3">
-            Appointment Duration: {doctor.appointmentDuration} minutes
-          </p>
-
           {startTime && (
-            <p className="text-sm text-green-600 mt-2">
-              Selected Time: {startTime}
-            </p>
+            <div className={styles.selectedTime}>
+              <CheckCircle size={17} />
+              Selected appointment time: {formatTime(startTime)}
+            </div>
           )}
+
+          <p className={styles.durationText}>
+            <Clock size={14} />
+            Each appointment takes {doctor.appointmentDuration} minutes.
+          </p>
         </div>
 
         {/* Appointment Type */}
-        <div>
-          <label className="block font-medium mb-2">Appointment Type *</label>
+        <div className={styles.formSection}>
+          <div className={styles.formSectionHeading}>
+            <div className={styles.sectionIcon}>
+              <User size={20} />
+            </div>
 
-          <select
-            value={appointmentType}
-            onChange={(e) => setAppointmentType(e.target.value)}
-            className="w-full border rounded-lg p-3 outline-none"
-          >
-            <option value="New">New Appointment</option>
-            <option value="Follow-up">Follow-up Appointment</option>
-          </select>
+            <div>
+              <h3>Appointment Type</h3>
+              <p>Choose the type of consultation.</p>
+            </div>
+          </div>
+
+          <div className={styles.typeGrid}>
+            <button
+              type="button"
+              onClick={() => setAppointmentType("New")}
+              className={`${styles.typeCard} ${
+                appointmentType === "New" ? styles.selectedType : ""
+              }`}
+            >
+              <Stethoscope size={22} />
+              <strong>New Appointment</strong>
+              <span>First-time consultation</span>
+              <b>₹{doctor.consultationFee ?? 0}</b>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setAppointmentType("Follow-up")}
+              className={`${styles.typeCard} ${
+                appointmentType === "Follow-up" ? styles.selectedType : ""
+              }`}
+            >
+              <CalendarCheck size={22} />
+              <strong>Follow-up</strong>
+              <span>Returning patient visit</span>
+              <b>₹{doctor.followUpFee ?? 0}</b>
+            </button>
+          </div>
         </div>
 
-        {/* Reason */}
-        <div>
-          <label className="block font-medium mb-2">
-            Reason for Appointment *
-          </label>
+        {/* Reason and Symptoms */}
+        <div className={styles.formSection}>
+          <div className={styles.formSectionHeading}>
+            <div className={styles.sectionIcon}>
+              <FileText size={20} />
+            </div>
 
-          <input
-            type="text"
-            required
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            placeholder="Example: Regular health checkup"
-            className="w-full border rounded-lg p-3 outline-none"
-          />
+            <div>
+              <h3>Visit Information</h3>
+              <p>Tell the doctor about your visit.</p>
+            </div>
+          </div>
+
+          <div className={styles.formGroup}>
+            <label>Reason for Appointment *</label>
+
+            <input
+              type="text"
+              required
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="Example: Regular health checkup"
+              className={styles.input}
+            />
+          </div>
+
+          <div className={styles.formGroup}>
+            <label>Symptoms</label>
+
+            <textarea
+              rows={4}
+              value={symptoms}
+              onChange={(e) => setSymptoms(e.target.value)}
+              placeholder="Describe your symptoms..."
+              className={styles.textarea}
+            />
+          </div>
         </div>
 
-        {/* Symptoms */}
-        <div>
-          <label className="block font-medium mb-2">Symptoms</label>
+        {/* Booking Summary */}
+        <div className={styles.summaryCard}>
+          <h3>Appointment Summary</h3>
 
-          <textarea
-            rows="4"
-            value={symptoms}
-            onChange={(e) => setSymptoms(e.target.value)}
-            placeholder="Describe your symptoms..."
-            className="w-full border rounded-lg p-3 outline-none resize-none"
-          />
+          <div className={styles.summaryRow}>
+            <span>Doctor</span>
+            <strong>Dr. {doctor.name}</strong>
+          </div>
+
+          <div className={styles.summaryRow}>
+            <span>Date</span>
+            <strong>{appointmentDate || "Not selected"}</strong>
+          </div>
+
+          <div className={styles.summaryRow}>
+            <span>Time</span>
+            <strong>
+              {startTime ? formatTime(startTime) : "Not selected"}
+            </strong>
+          </div>
+
+          <div className={styles.summaryRow}>
+            <span>Appointment Type</span>
+            <strong>{appointmentType}</strong>
+          </div>
+
+          <div className={styles.summaryDivider}></div>
+
+          <div className={styles.totalRow}>
+            <span>Total Consultation Fee</span>
+            <strong>₹{consultationFee ?? 0}</strong>
+          </div>
         </div>
 
-        {/* Consultation Fee */}
-        <div className="bg-blue-50 p-4 rounded-lg">
-          <p className="text-gray-600 text-sm">Consultation Fee</p>
-
-          <h3 className="text-2xl font-bold text-[#4c7cf6]">
-            ₹
-            {appointmentType === "Follow-up"
-              ? doctor.followUpFee
-              : doctor.consultationFee}
-          </h3>
-        </div>
-
-        {/* Success/Error Message */}
+        {/* Booking Message */}
         {message && (
-          <p
-            className={
-              success
-                ? "text-green-600 font-medium"
-                : "text-red-600 font-medium"
-            }
+          <div
+            className={success ? styles.successMessage : styles.errorMessage}
           >
+            {success ? <CheckCircle size={19} /> : <Clock size={19} />}
             {message}
-          </p>
+          </div>
         )}
 
-        {/* Submit */}
+        {/* Submit Button */}
         <button
           type="submit"
-          disabled={loading || !startTime || slotsLoading}
-          className="w-full bg-[#4c7cf6] text-white py-3 rounded-lg font-semibold hover:bg-blue-700 disabled:opacity-50"
+          disabled={loading || !appointmentDate || !startTime || slotsLoading}
+          className={styles.bookButton}
         >
-          {loading ? "Booking..." : "Confirm Appointment"}
+          {loading ? (
+            "Booking Your Appointment..."
+          ) : (
+            <>
+              Confirm Appointment
+              <ArrowLeft size={19} className={styles.buttonArrow} />
+            </>
+          )}
         </button>
+
+        <p className={styles.secureText}>
+          <ShieldCheck size={15} />
+          Your appointment details are handled securely.
+        </p>
       </form>
-    </div>
+    </section>
   );
 }
