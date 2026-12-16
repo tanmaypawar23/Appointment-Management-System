@@ -176,6 +176,19 @@ export default function LoginForm() {
                 }}
               />
             </FormControl>
+            <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+              <Link
+                href="/forgot-password"
+                underline="hover"
+                sx={{
+                  color: "#4c7cf6",
+                  fontSize: "14px",
+                  fontWeight: 600,
+                }}
+              >
+                Forgot Password?
+              </Link>
+            </Box>
             {<p style={{ color: "red" }}>{error}</p>}
             <Button type="submit" fullWidth variant="contained">
               LogIn

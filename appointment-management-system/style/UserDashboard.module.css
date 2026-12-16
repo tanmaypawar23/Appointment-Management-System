@@ -339,3 +339,175 @@
     width: 100%;
   }
 }
+
+/* Pending appointment badge */
+
+.pending {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #fff4e8;
+  color: #d78b35;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Loading */
+
+.loading {
+  min-height: 350px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  color: #64748b;
+}
+
+.spinner {
+  color: #4c7cf6;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Error */
+
+.errorMessage {
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  background: #fff0f0;
+  border: 1px solid #ffdada;
+  color: #d94a4a;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+/* Empty appointment state */
+
+.emptyState {
+  text-align: center;
+  padding: 45px 20px;
+  border: 1px dashed #dce3ee;
+  border-radius: 13px;
+  background: #fcfdff;
+}
+
+.emptyIcon {
+  width: 70px;
+  height: 70px;
+  margin: 0 auto 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 18px;
+  background: #edf3ff;
+  color: #4c7cf6;
+}
+
+.emptyState h3 {
+  font-size: 18px;
+  color: #17213b;
+  margin-bottom: 8px;
+}
+
+.emptyState p {
+  max-width: 420px;
+  margin: 0 auto 20px;
+  color: #8490a4;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.emptyButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 9px;
+  background: #4c7cf6;
+  color: white;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Button improvements */
+
+.rescheduleButton,
+.cancelButton {
+  text-decoration: none;
+  transition: 0.2s;
+}
+
+.rescheduleButton:hover {
+  background: #dce7ff;
+}
+
+.cancelButton:hover {
+  background: #ffe0e0;
+}
+
+.cancelButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Responsive dashboard */
+
+@media (max-width: 900px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .welcome {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 550px) {
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome {
+    padding: 22px;
+  }
+
+  .welcome h1 {
+    font-size: 22px;
+  }
+
+  .bookButton {
+    width: 100%;
+  }
+
+  .nextSection {
+    padding: 16px;
+  }
+
+  .appointmentDetails {
+    gap: 20px;
+    flex-direction: column;
+  }
+
+  .appointmentActions {
+    flex-direction: column;
+  }
+
+  .appointmentActions button,
+  .appointmentActions a {
+    width: 100%;
+  }
+
+  .nextHeader {
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
