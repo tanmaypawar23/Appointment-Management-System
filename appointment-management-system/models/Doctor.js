@@ -174,6 +174,16 @@ const doctorSchema = new mongoose.Schema(
       type: String,
       default: "doctor",
     },
+
+    resetPasswordToken: {
+      type: String,
+      default: null,
+    },
+
+    resetPasswordExpires: {
+      type: Date,
+      default: null,
+    },
   },
   { timestamps: true },
 );
