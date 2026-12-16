@@ -7,6 +7,7 @@ export default function AddDoctor() {
   const [name, setName] = useState("");
   const [profileImage, setProfileImage] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [phoneNo, setPhoneNo] = useState("");
   const [gender, setGender] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
@@ -59,6 +60,11 @@ export default function AddDoctor() {
       return;
     }
 
+    if (password.length < 8) {
+      alert("Password must contain at least 8 characters!");
+      return;
+    }
+
     // Check availability
     const invalidAvailability = availability.some(
       (item) =>
@@ -83,6 +89,7 @@ export default function AddDoctor() {
           name,
           profileImage,
           email,
+          password,
           phoneNo,
           gender,
           dateOfBirth,
@@ -189,6 +196,22 @@ export default function AddDoctor() {
                     required
                     onChange={(e) => setEmail(e.target.value)}
                     value={email}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-2">
+                    Login Password *
+                  </label>
+
+                  <input
+                    type="password"
+                    placeholder="Create doctor login password"
+                    className="w-full border border-gray-300 rounded-lg px-4 py-3"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    minLength={8}
                   />
                 </div>
 

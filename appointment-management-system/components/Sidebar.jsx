@@ -59,15 +59,43 @@ export default function Sidebar() {
       icon: <PersonIcon />,
     },
     {
+      name: "Book Appointment",
+      href: "/dashboard/book-appointment",
+      icon: <EventIcon />,
+    },
+    {
       name: "My Appointments",
-      href: "/my-appointments",
+      href: "/dashboard/my-appointments",
       icon: <EventIcon />,
     },
   ];
 
-  // Select links according to role
+  const doctorLinks = [
+    {
+      name: "Dashboard",
+      href: "/doctor-dashboard",
+      icon: <DashboardIcon />,
+    },
+    {
+      name: "Manage Appointments",
+      href: "/doctor-dashboard/manage-appointments",
+      icon: <EventIcon />,
+    },
+    {
+      name: "My Profile",
+      href: "/doctor-dashboard/profile",
+      icon: <PersonIcon />,
+    },
+  ];
+
   const sidebarLinks =
-    role === "admin" ? adminLinks : role === "user" ? userLinks : [];
+    role === "admin"
+      ? adminLinks
+      : role === "doctor"
+        ? doctorLinks
+        : role === "user"
+          ? userLinks
+          : [];
 
   return (
     <aside
