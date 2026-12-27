@@ -276,6 +276,7 @@ function BookingForm({ doctor }) {
   const [startTime, setStartTime] = useState("");
   const [slots, setSlots] = useState([]);
   const [slotsLoading, setSlotsLoading] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const [appointmentType, setAppointmentType] = useState("New");
   const [reason, setReason] = useState("");
@@ -457,6 +458,7 @@ function BookingForm({ doctor }) {
               onChange={(e) => {
                 setAppointmentDate(e.target.value);
                 setStartTime("");
+                setDropdownOpen(false);
               }}
               className={styles.input}
             />
@@ -494,31 +496,69 @@ function BookingForm({ doctor }) {
               </p>
             </div>
           ) : (
-            <div className={styles.slotGrid}>
-              {slots.map((slot) => {
-                const selected = startTime === slot.startTime;
+            <div className={styles.slotDropdown}>
+              {/* Dropdown Button */}
+              <button
+                type="button"
+                className={styles.slotDropdownButton}
+                onClick={() => setDropdownOpen(!dropdownOpen)}
+              >
+                <span>
+                  {startTime
+                    ? `${formatTime(
+                        slots.find((slot) => slot.startTime === startTime)
+                          ?.startTime,
+                      )} - ${formatTime(
+                        slots.find((slot) => slot.startTime === startTime)
+                          ?.endTime,
+                      )}`
+                    : "Select Appointment Time"}
+                </span>
 
-                return (
-                  <button
-                    key={slot.startTime}
-                    type="button"
-                    onClick={() => setStartTime(slot.startTime)}
-                    className={`${styles.slotButton} ${
-                      selected ? styles.selectedSlot : ""
-                    }`}
-                  >
-                    {selected && <CheckCircle size={15} />}
-                    {formatTime(slot.startTime)}
-                  </button>
-                );
-              })}
+                <span className={styles.dropdownArrow}>
+                  {dropdownOpen ? "▲" : "▼"}
+                </span>
+              </button>
+
+              {/* Dropdown Options */}
+              {dropdownOpen && (
+                <div className={styles.slotDropdownMenu}>
+                  {slots.map((slot) => {
+                    const selected = startTime === slot.startTime;
+
+                    return (
+                      <button
+                        key={slot.startTime}
+                        type="button"
+                        className={`${styles.slotDropdownOption} ${
+                          selected ? styles.selectedDropdownOption : ""
+                        }`}
+                        onClick={() => {
+                          setStartTime(slot.startTime);
+                          setDropdownOpen(false);
+                        }}
+                      >
+                        <span>
+                          {formatTime(slot.startTime)} -{" "}
+                          {formatTime(slot.endTime)}
+                        </span>
+
+                        {selected && <CheckCircle size={18} />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
 
           {startTime && (
             <div className={styles.selectedTime}>
               <CheckCircle size={17} />
-              Selected appointment time: {formatTime(startTime)}
+              Selected appointment time: {formatTime(startTime)} -{" "}
+              {formatTime(
+                slots.find((slot) => slot.startTime === startTime)?.endTime,
+              )}
             </div>
           )}
 
