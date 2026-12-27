@@ -11,8 +11,6 @@ const transporter = nodemailer.createTransport({
 
 export default async function sendEmail(to, subject, html) {
   try {
-    await transporter.verify();
-
     const info = await transporter.sendMail({
       from: `"AppointEasy" <${process.env.EMAIL_USER}>`,
       to,
@@ -20,11 +18,11 @@ export default async function sendEmail(to, subject, html) {
       html,
     });
 
-    console.log("Email sent successfully:", info.messageId);
+    console.log("Email sent:", info.messageId);
 
     return info;
   } catch (error) {
-    console.error("Email sending failed:", error.message);
+    console.error("SMTP Error:", error);
     throw error;
   }
 }

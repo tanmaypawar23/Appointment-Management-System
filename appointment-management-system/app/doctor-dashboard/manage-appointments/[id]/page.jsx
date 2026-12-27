@@ -128,7 +128,20 @@ export default function DoctorAppointmentDetails() {
       }
 
       setAppointment(data.appointment);
-      alert(data.message);
+
+      if (newStatus === "Confirmed") {
+        if (data.emailSent) {
+          alert(
+            "Appointment confirmed successfully! Confirmation email sent to patient.",
+          );
+        } else {
+          alert(
+            "Appointment confirmed, but email could not be sent. Please check SMTP settings.",
+          );
+        }
+      } else {
+        alert(data.message);
+      }
     } catch (error) {
       setError(error.message);
     } finally {

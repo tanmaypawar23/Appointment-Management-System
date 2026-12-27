@@ -3,7 +3,7 @@ import connectMongoDB from "@/libs/mongodb";
 import Appointment from "@/models/Appointment";
 import Doctor from "@/models/Doctor";
 import User from "@/models/User";
-
+import sendEmail from "@/libs/sendEmail";
 import { NextResponse } from "next/server";
 
 import { getServerSession } from "next-auth";
@@ -209,11 +209,170 @@ export async function PATCH(request, { params }) {
       );
     }
 
+    // ========================================
+    // SEND EMAIL WHEN APPOINTMENT IS CONFIRMED
+    // ========================================
+
+    let emailSent = false;
+    let emailError = null;
+
+    if (status === "Confirmed") {
+      try {
+        // Get patient and doctor details
+        const appointmentDetails = await Appointment.findById(
+          updatedAppointment._id,
+        )
+          .populate("patientId", "name email")
+          .populate("doctorId", "name specialization hospitalName city");
+
+        const patient = appointmentDetails.patientId;
+        const doctor = appointmentDetails.doctorId;
+
+        // Check patient email
+        if (!patient?.email) {
+          throw new Error("Patient email not found");
+        }
+
+        // Format appointment date
+        const appointmentDate = new Date(
+          appointmentDetails.appointmentDate,
+        ).toLocaleDateString("en-IN", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          timeZone: "UTC",
+        });
+
+        // Format appointment time
+        const formatTime = (time) => {
+          const [hours, minutes] = time.split(":");
+          const date = new Date();
+
+          date.setHours(Number(hours), Number(minutes));
+
+          return date.toLocaleTimeString("en-IN", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+          });
+        };
+
+        // Email subject
+        const subject = "Your Appointment Has Been Confirmed - AppointEasy";
+
+        // Email content
+        const html = `
+      <div style="
+        font-family: Arial, sans-serif;
+        max-width: 600px;
+        margin: auto;
+        padding: 25px;
+        background: #f8fafc;
+        border-radius: 10px;
+      ">
+
+        <h1 style="color: #4c7cf6;">
+          AppointEasy
+        </h1>
+
+        <h2 style="color: #16a34a;">
+          Appointment Confirmed!
+        </h2>
+
+        <p>Hello <strong>${patient.name}</strong>,</p>
+
+        <p>
+          Great news! Your appointment has been approved
+          by the doctor.
+        </p>
+
+        <div style="
+          background: white;
+          padding: 20px;
+          border-radius: 8px;
+          border: 1px solid #e2e8f0;
+        ">
+
+          <h3>Appointment Details</h3>
+
+          <p><strong>Doctor:</strong> Dr. ${doctor.name}</p>
+
+          <p>
+            <strong>Specialization:</strong>
+            ${doctor.specialization}
+          </p>
+
+          <p>
+            <strong>Date:</strong>
+            ${appointmentDate}
+          </p>
+
+          <p>
+            <strong>Time:</strong>
+            ${formatTime(appointmentDetails.startTime)}
+            -
+            ${formatTime(appointmentDetails.endTime)}
+          </p>
+
+          <p>
+            <strong>Hospital:</strong>
+            ${doctor.hospitalName}
+          </p>
+
+          <p>
+            <strong>Location:</strong>
+            ${doctor.city}
+          </p>
+
+          <p>
+            <strong>Consultation Fee:</strong>
+            ₹${appointmentDetails.consultationFee}
+          </p>
+
+          <p>
+            <strong>Status:</strong>
+            <span style="color: #16a34a;">
+              Confirmed
+            </span>
+          </p>
+
+        </div>
+
+        <p style="margin-top: 20px;">
+          Please arrive on time for your appointment.
+        </p>
+
+        <p>
+          Thank you for choosing AppointEasy!
+        </p>
+
+        <hr />
+
+        <p style="color: #64748b; font-size: 12px;">
+          This is an automated email. Please do not reply.
+        </p>
+
+      </div>
+    `;
+
+        // Send email
+        await sendEmail(patient.email, subject, html);
+
+        emailSent = true;
+      } catch (error) {
+        console.error("Appointment confirmation email error:", error);
+
+        emailError = error.message;
+      }
+    }
+
     // Step 9: Return response
     return NextResponse.json(
       {
         message: `Appointment ${status.toLowerCase()} successfully`,
         appointment: updatedAppointment,
+        emailSent,
+        emailError,
       },
       { status: 200 },
     );
