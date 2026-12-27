@@ -1,7 +1,7 @@
 .sidebar {
   position: sticky;
   top: 4.5rem;
-  height: calc(100vh - 4.5rem);
+  height: calc(100vh - 6.5rem);
   align-self: flex-start;
   flex-shrink: 0;
   background-color: #ffffff;
@@ -9,7 +9,11 @@
   box-shadow: 2px 0 10px rgba(9, 21, 52, 0.05);
   transition: width 0.3s ease;
   overflow-x: hidden;
-  overflow-y: auto;
+
+  border-radius: 15px;
+  margin-left: 15px;
+  margin-top: 15px;
+  overflow: hidden;
 }
 
 .sidebarClosed {

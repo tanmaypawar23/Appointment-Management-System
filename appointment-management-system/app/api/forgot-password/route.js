@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
+import bcrypt from "bcryptjs";
+
 import connectMongoDB from "@/libs/mongodb";
 import User from "@/models/User";
 import sendEmail from "@/libs/sendEmail";
@@ -10,7 +12,7 @@ export async function POST(req) {
 
     if (!email) {
       return NextResponse.json(
-        { message: "Email is required" },
+        { message: "Email is required." },
         { status: 400 },
       );
     }
@@ -23,47 +25,61 @@ export async function POST(req) {
       email: normalizedEmail,
     });
 
-    // Always return the same response to avoid revealing
-    // whether an account exists.
+    // Do not reveal whether an email is registered.
     if (!user) {
       return NextResponse.json({
-        message: "If an account exists, a reset link will be sent.",
+        message: "If an account exists, an OTP will be sent.",
       });
     }
 
-    // Generate secure token
-    const resetToken = crypto.randomBytes(32).toString("hex");
+    // Generate a random 6-digit OTP.
+    const otp = crypto.randomInt(100000, 1000000).toString();
 
-    // Hash token before storing it
-    const hashedToken = crypto
-      .createHash("sha256")
-      .update(resetToken)
-      .digest("hex");
+    // Hash OTP before storing it.
+    user.resetOtp = await bcrypt.hash(otp, 10);
 
-    user.resetPasswordToken = hashedToken;
+    // OTP expires after 5 minutes.
+    user.resetOtpExpires = new Date(Date.now() + 5 * 60 * 1000);
 
-    // Link expires after 15 minutes
-    user.resetPasswordExpires = Date.now() + 15 * 60 * 1000;
+    // Allow maximum 5 incorrect attempts.
+    user.resetOtpAttempts = 0;
+
+    // Remove any previous reset token.
+    user.resetPasswordToken = null;
+    user.resetPasswordExpires = null;
 
     await user.save();
-
-    const resetLink = `${process.env.NEXTAUTH_URL}/reset-password/${resetToken}`;
 
     try {
       await sendEmail(
         normalizedEmail,
-        "Reset Your AppointEasy Password",
+        "Your AppointEasy Password Reset OTP",
         `
-      <h2>Password Reset Request</h2>
-      <p>Click the link below to reset your password.</p>
-      <a href="${resetLink}">Reset Password</a>
-      <p>This link expires in 15 minutes.</p>
-    `,
+          <div style="font-family: Arial, sans-serif;">
+            <h2>Password Reset Request</h2>
+
+            <p>Your AppointEasy verification OTP is:</p>
+
+            <h1 style="
+              color: #4c7cf6;
+              letter-spacing: 8px;
+              font-size: 32px;
+            ">
+              ${otp}
+            </h1>
+
+            <p>This OTP is valid for 5 minutes.</p>
+
+            <p>Do not share this OTP with anyone.</p>
+
+            <p>If you did not request this, ignore this email.</p>
+          </div>
+        `,
       );
     } catch (emailError) {
-      // Remove token if email sending fails
-      user.resetPasswordToken = null;
-      user.resetPasswordExpires = null;
+      user.resetOtp = null;
+      user.resetOtpExpires = null;
+      user.resetOtpAttempts = 0;
 
       await user.save();
 
@@ -71,13 +87,13 @@ export async function POST(req) {
     }
 
     return NextResponse.json({
-      message: "If an account exists, a reset link will be sent.",
+      message: "If an account exists, an OTP will be sent.",
     });
   } catch (error) {
     console.error("Forgot Password Error:", error);
 
     return NextResponse.json(
-      { message: "Unable to process request. Please try again." },
+      { message: "Unable to send OTP. Please try again." },
       { status: 500 },
     );
   }

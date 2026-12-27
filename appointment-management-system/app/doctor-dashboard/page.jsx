@@ -21,7 +21,6 @@ export default function DoctorDashboard() {
   const [error, setError] = useState("");
 
   const doctorName = session?.user?.name || "Doctor";
-  const firstName = doctorName.split(" ")[0];
 
   useEffect(() => {
     const fetchAppointments = async () => {
@@ -130,7 +129,7 @@ export default function DoctorDashboard() {
         <div className={styles.welcomeText}>
           <p className={styles.eyebrow}>DOCTOR DASHBOARD</p>
 
-          <h1>Welcome back, Dr. {firstName}! 👋</h1>
+          <h1>Welcome back, Dr. {doctorName}! 👋</h1>
 
           <p>
             Manage your appointments, review patient visits, and keep track of

@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Box, Card, Typography, TextField, Button, Alert } from "@mui/material";
 import Link from "next/link";
 
 export default function ForgotPassword() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -30,9 +32,13 @@ export default function ForgotPassword() {
 
       if (!res.ok) {
         setError(data.message);
-      } else {
-        setMessage(data.message);
+        return;
       }
+
+      // Navigate to OTP verification page.
+      router.push(
+        `/verify-otp?email=${encodeURIComponent(email.trim().toLowerCase())}`,
+      );
     } catch (err) {
       setError("Something went wrong.");
     } finally {
@@ -64,8 +70,7 @@ export default function ForgotPassword() {
         </Typography>
 
         <Typography color="text.secondary" mb={3}>
-          Enter your registered email address. We will send you a password reset
-          link.
+          We will send a 6-digit OTP to your registered email address.
         </Typography>
 
         {message && (
@@ -101,7 +106,7 @@ export default function ForgotPassword() {
               background: "#4c7cf6",
             }}
           >
-            {loading ? "Sending..." : "Send Reset Link"}
+            {loading ? "Sending OTP..." : "Send OTP"}
           </Button>
         </Box>
 

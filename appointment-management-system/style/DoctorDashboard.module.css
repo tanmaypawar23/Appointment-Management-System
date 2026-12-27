@@ -76,7 +76,7 @@
 /* Statistics Grid */
 .statsGrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 18px;
   margin-bottom: 32px;
 }
@@ -108,8 +108,8 @@
 .statTop h4 {
   margin: 0;
   color: #475569;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .statIcon {
