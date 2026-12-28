@@ -129,18 +129,22 @@ export default function DoctorAppointmentDetails() {
 
       setAppointment(data.appointment);
 
-      if (newStatus === "Confirmed") {
-        if (data.emailSent) {
+      if (data.emailSent) {
+        if (newStatus === "Confirmed") {
           alert(
             "Appointment confirmed successfully! Confirmation email sent to patient.",
           );
-        } else {
+        } else if (newStatus === "Rejected") {
           alert(
-            "Appointment confirmed, but email could not be sent. Please check SMTP settings.",
+            "Appointment rejected successfully! Rejection email with reason sent to patient.",
           );
         }
       } else {
-        alert(data.message);
+        alert(
+          `Appointment ${newStatus.toLowerCase()} successfully, but email could not be sent. Please check SMTP settings. ${
+            data.emailError || ""
+          }`,
+        );
       }
     } catch (error) {
       setError(error.message);

@@ -366,6 +366,179 @@ export async function PATCH(request, { params }) {
       }
     }
 
+    // ========================================
+    // SEND EMAIL WHEN APPOINTMENT IS REJECTED
+    // ========================================
+
+    if (status === "Rejected") {
+      try {
+        // Get patient and doctor details
+        const appointmentDetails = await Appointment.findById(
+          updatedAppointment._id,
+        )
+          .populate("patientId", "name email")
+          .populate("doctorId", "name specialization hospitalName city");
+
+        const patient = appointmentDetails.patientId;
+        const doctor = appointmentDetails.doctorId;
+
+        // Check patient email
+        if (!patient?.email) {
+          throw new Error("Patient email not found");
+        }
+
+        // Format appointment date
+        const appointmentDate = new Date(
+          appointmentDetails.appointmentDate,
+        ).toLocaleDateString("en-IN", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          timeZone: "UTC",
+        });
+
+        // Format appointment time
+        const formatTime = (time) => {
+          const [hours, minutes] = time.split(":");
+          const date = new Date();
+
+          date.setHours(Number(hours), Number(minutes), 0, 0);
+
+          return date.toLocaleTimeString("en-IN", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+          });
+        };
+
+        // Email subject
+        const subject = "Your Appointment Has Been Rejected - AppointEasy";
+
+        // Rejection email HTML
+        const html = `
+      <div style="
+        font-family: Arial, sans-serif;
+        max-width: 600px;
+        margin: auto;
+        padding: 25px;
+        background: #f8fafc;
+        border-radius: 10px;
+      ">
+
+        <h1 style="color: #4c7cf6;">
+          AppointEasy
+        </h1>
+
+        <h2 style="color: #dc2626;">
+          Appointment Rejected
+        </h2>
+
+        <p>
+          Hello <strong>${patient.name}</strong>,
+        </p>
+
+        <p>
+          We regret to inform you that your appointment
+          request has been rejected by the doctor.
+        </p>
+
+        <div style="
+          background: white;
+          padding: 20px;
+          border-radius: 8px;
+          border: 1px solid #e2e8f0;
+        ">
+
+          <h3>Appointment Details</h3>
+
+          <p>
+            <strong>Doctor:</strong>
+            Dr. ${doctor.name}
+          </p>
+
+          <p>
+            <strong>Specialization:</strong>
+            ${doctor.specialization}
+          </p>
+
+          <p>
+            <strong>Date:</strong>
+            ${appointmentDate}
+          </p>
+
+          <p>
+            <strong>Time:</strong>
+            ${formatTime(appointmentDetails.startTime)}
+            -
+            ${formatTime(appointmentDetails.endTime)}
+          </p>
+
+          <p>
+            <strong>Hospital:</strong>
+            ${doctor.hospitalName || "Not available"}
+          </p>
+
+          <p>
+            <strong>Status:</strong>
+            <span style="color: #dc2626;">
+              Rejected
+            </span>
+          </p>
+
+        </div>
+
+        <div style="
+          background: #fef2f2;
+          padding: 20px;
+          margin-top: 20px;
+          border-left: 4px solid #dc2626;
+          border-radius: 5px;
+        ">
+
+          <h3 style="color: #dc2626;">
+            Reason for Rejection
+          </h3>
+
+          <p style="color: #374151;">
+            ${appointmentDetails.rejectionReason}
+          </p>
+
+        </div>
+
+        <p style="margin-top: 20px;">
+          We apologize for the inconvenience.
+          You can book another appointment with an
+          available doctor through AppointEasy.
+        </p>
+
+        <p>
+          Thank you for choosing AppointEasy!
+        </p>
+
+        <hr />
+
+        <p style="
+          color: #64748b;
+          font-size: 12px;
+        ">
+          This is an automated email.
+          Please do not reply.
+        </p>
+
+      </div>
+    `;
+
+        // Send rejection email
+        await sendEmail(patient.email, subject, html);
+
+        emailSent = true;
+      } catch (error) {
+        console.error("Appointment rejection email error:", error);
+
+        emailError = error.message;
+      }
+    }
+
     // Step 9: Return response
     return NextResponse.json(
       {
