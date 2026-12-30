@@ -5,6 +5,7 @@ import bcrypt from "bcryptjs";
 import connectMongoDB from "@/libs/mongodb";
 import User from "@/models/User";
 import sendEmail from "@/libs/sendEmail";
+import { emailLayout, escapeHtml } from "@/libs/emailTemplates";
 
 export async function POST(req) {
   try {
@@ -53,28 +54,93 @@ export async function POST(req) {
     try {
       await sendEmail(
         normalizedEmail,
-        "Your AppointEasy Password Reset OTP",
-        `
-          <div style="font-family: Arial, sans-serif;">
-            <h2>Password Reset Request</h2>
+        "Password Reset OTP - AppointEasy",
+        emailLayout(`
+    <div style="text-align:center;">
 
-            <p>Your AppointEasy verification OTP is:</p>
+      <div style="font-size:40px;">
+        &#128274;
+      </div>
 
-            <h1 style="
-              color: #4c7cf6;
-              letter-spacing: 8px;
-              font-size: 32px;
-            ">
-              ${otp}
-            </h1>
+      <h2 style="color:#091534;margin-bottom:10px;">
+        Password Reset Request
+      </h2>
 
-            <p>This OTP is valid for 5 minutes.</p>
+      <p style="font-size:14px;color:#64748b;">
+        We received a request to reset your AppointEasy account password.
+      </p>
 
-            <p>Do not share this OTP with anyone.</p>
+    </div>
 
-            <p>If you did not request this, ignore this email.</p>
-          </div>
-        `,
+    <p style="font-size:14px;">
+      Hello <strong>${escapeHtml(user.name)}</strong>,
+    </p>
+
+    <p style="font-size:14px;line-height:1.7;">
+      Please use the verification code below to verify your
+      identity and reset your password.
+    </p>
+
+    <div style="
+      background:#f1f5ff;
+      border:1px dashed #4c7cf6;
+      border-radius:10px;
+      padding:25px;
+      text-align:center;
+      margin:25px 0;
+    ">
+
+      <p style="
+        color:#64748b;
+        font-size:12px;
+        margin:0 0 12px;
+        letter-spacing:1px;
+      ">
+        YOUR VERIFICATION CODE
+      </p>
+
+      <h1 style="
+        color:#091534;
+        font-size:34px;
+        letter-spacing:10px;
+        margin:0;
+      ">
+        ${otp}
+      </h1>
+
+    </div>
+
+    <div style="
+      background:#fff7ed;
+      padding:15px;
+      border-radius:8px;
+      margin-top:20px;
+    ">
+      <strong style="color:#c2410c;">
+        Important Security Information
+      </strong>
+
+      <p style="
+        color:#9a3412;
+        font-size:13px;
+        line-height:1.6;
+        margin-bottom:0;
+      ">
+        This OTP is valid for 5 minutes only.
+        Do not share this verification code with anyone.
+      </p>
+    </div>
+
+    <p style="font-size:14px;line-height:1.7;margin-top:25px;">
+      If you did not request a password reset, please ignore
+      this email. Your account will remain secure.
+    </p>
+
+    <p style="font-size:14px;">
+      Thank you,<br/>
+      <strong>AppointEasy Team</strong>
+    </p>
+  `),
       );
     } catch (emailError) {
       user.resetOtp = null;

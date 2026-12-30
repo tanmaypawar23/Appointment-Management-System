@@ -435,137 +435,132 @@ function BookingForm({ doctor }) {
 
       <form onSubmit={bookAppointment}>
         {/* Date Selection */}
-        <div className={styles.formSection}>
-          <div className={styles.formSectionHeading}>
-            <div className={styles.sectionIcon}>
-              <CalendarDays size={20} />
+        <div className={styles.parentDiv}>
+          <div className={styles.formSection}>
+            <div className={styles.formSectionHeading}>
+              <div className={styles.sectionIcon}>
+                <CalendarDays size={20} />
+              </div>
+
+              <div>
+                <h3>Choose Appointment Date</h3>
+                <p>Select your preferred date.</p>
+              </div>
             </div>
 
-            <div>
-              <h3>Choose Appointment Date</h3>
-              <p>Select your preferred date.</p>
-            </div>
-          </div>
-
-          <div className={styles.formGroup}>
-            <label>Appointment Date *</label>
-
-            <input
-              type="date"
-              required
-              min={today}
-              value={appointmentDate}
-              onChange={(e) => {
-                setAppointmentDate(e.target.value);
-                setStartTime("");
-                setDropdownOpen(false);
-              }}
-              className={styles.input}
-            />
-          </div>
-        </div>
-
-        {/* Time Slots */}
-        <div className={styles.formSection}>
-          <div className={styles.formSectionHeading}>
-            <div className={styles.sectionIcon}>
-              <Clock size={20} />
-            </div>
-
-            <div>
-              <h3>Choose Available Time</h3>
-              <p>Select one available appointment slot.</p>
+            <div className={styles.formGroup}>
+              <input
+                type="date"
+                required
+                min={today}
+                value={appointmentDate}
+                onChange={(e) => {
+                  setAppointmentDate(e.target.value);
+                  setStartTime("");
+                  setDropdownOpen(false);
+                }}
+                className={styles.input}
+              />
             </div>
           </div>
 
-          {!appointmentDate ? (
-            <div className={styles.slotMessage}>
-              <CalendarDays size={24} />
-              <p>Please select a date to see available time slots.</p>
+          {/* Time Slots */}
+          <div className={styles.formSection}>
+            <div className={styles.formSectionHeading}>
+              <div className={styles.sectionIcon}>
+                <Clock size={20} />
+              </div>
+
+              <div>
+                <h3>Choose Available Time</h3>
+                <p>Select one available appointment slot.</p>
+              </div>
             </div>
-          ) : slotsLoading ? (
-            <div className={styles.slotMessage}>
-              <div className={styles.smallLoader}></div>
-              <p>Checking available time slots...</p>
-            </div>
-          ) : slots.length === 0 ? (
-            <div className={styles.noSlots}>
-              <Clock size={23} />
-              <p>
-                No available slots for this date. Please choose another date.
-              </p>
-            </div>
-          ) : (
-            <div className={styles.slotDropdown}>
-              {/* Dropdown Button */}
-              <button
-                type="button"
-                className={styles.slotDropdownButton}
-                onClick={() => setDropdownOpen(!dropdownOpen)}
-              >
-                <span>
-                  {startTime
-                    ? `${formatTime(
-                        slots.find((slot) => slot.startTime === startTime)
-                          ?.startTime,
-                      )} - ${formatTime(
-                        slots.find((slot) => slot.startTime === startTime)
-                          ?.endTime,
-                      )}`
-                    : "Select Appointment Time"}
-                </span>
 
-                <span className={styles.dropdownArrow}>
-                  {dropdownOpen ? "▲" : "▼"}
-                </span>
-              </button>
+            {!appointmentDate ? (
+              <div className={styles.slotMessage}>
+                <CalendarDays size={24} />
+                <p>Please select a date to see available time slots.</p>
+              </div>
+            ) : slotsLoading ? (
+              <div className={styles.slotMessage}>
+                <div className={styles.smallLoader}></div>
+                <p>Checking available time slots...</p>
+              </div>
+            ) : slots.length === 0 ? (
+              <div className={styles.noSlots}>
+                <Clock size={23} />
+                <p>
+                  No available slots for this date. Please choose another date.
+                </p>
+              </div>
+            ) : (
+              <div className={styles.slotDropdown}>
+                {/* Dropdown Button */}
+                <button
+                  type="button"
+                  className={styles.slotDropdownButton}
+                  onClick={() => setDropdownOpen(!dropdownOpen)}
+                >
+                  <span>
+                    {startTime
+                      ? `${formatTime(
+                          slots.find((slot) => slot.startTime === startTime)
+                            ?.startTime,
+                        )} - ${formatTime(
+                          slots.find((slot) => slot.startTime === startTime)
+                            ?.endTime,
+                        )}`
+                      : "Select Appointment Time"}
+                  </span>
 
-              {/* Dropdown Options */}
-              {dropdownOpen && (
-                <div className={styles.slotDropdownMenu}>
-                  {slots.map((slot) => {
-                    const selected = startTime === slot.startTime;
+                  <span className={styles.dropdownArrow}>
+                    {dropdownOpen ? "▲" : "▼"}
+                  </span>
+                </button>
 
-                    return (
-                      <button
-                        key={slot.startTime}
-                        type="button"
-                        className={`${styles.slotDropdownOption} ${
-                          selected ? styles.selectedDropdownOption : ""
-                        }`}
-                        onClick={() => {
-                          setStartTime(slot.startTime);
-                          setDropdownOpen(false);
-                        }}
-                      >
-                        <span>
-                          {formatTime(slot.startTime)} -{" "}
-                          {formatTime(slot.endTime)}
-                        </span>
+                {/* Dropdown Options */}
+                {dropdownOpen && (
+                  <div className={styles.slotDropdownMenu}>
+                    {slots.map((slot) => {
+                      const selected = startTime === slot.startTime;
 
-                        {selected && <CheckCircle size={18} />}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
+                      return (
+                        <button
+                          key={slot.startTime}
+                          type="button"
+                          className={`${styles.slotDropdownOption} ${
+                            selected ? styles.selectedDropdownOption : ""
+                          }`}
+                          onClick={() => {
+                            setStartTime(slot.startTime);
+                            setDropdownOpen(false);
+                          }}
+                        >
+                          <span>
+                            {formatTime(slot.startTime)} -{" "}
+                            {formatTime(slot.endTime)}
+                          </span>
 
-          {startTime && (
-            <div className={styles.selectedTime}>
-              <CheckCircle size={17} />
-              Selected appointment time: {formatTime(startTime)} -{" "}
-              {formatTime(
-                slots.find((slot) => slot.startTime === startTime)?.endTime,
-              )}
-            </div>
-          )}
+                          {selected && <CheckCircle size={18} />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
 
-          <p className={styles.durationText}>
-            <Clock size={14} />
-            Each appointment takes {doctor.appointmentDuration} minutes.
-          </p>
+            {startTime && (
+              <div className={styles.selectedTime}>
+                <CheckCircle size={17} />
+                Selected appointment time: {formatTime(startTime)} -{" "}
+                {formatTime(
+                  slots.find((slot) => slot.startTime === startTime)?.endTime,
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Appointment Type */}

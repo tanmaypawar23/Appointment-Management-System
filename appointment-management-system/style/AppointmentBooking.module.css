@@ -432,10 +432,18 @@
 /* =================================
    FORM SECTIONS
 ================================= */
+.parentDiv {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-evenly;
+  border-bottom: 1px solid #edf0f5;
+}
 
 .formSection {
   padding: 23px 0;
-  border-bottom: 1px solid #edf0f5;
+
+  width: 100%;
 }
 
 .formSection:last-of-type {
@@ -492,7 +500,7 @@
 .input,
 .textarea {
   width: 100%;
-  padding: 13px 14px;
+  padding: 15px 16px;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
   outline: none;
@@ -610,8 +618,8 @@
 .slotDropdown {
   position: relative;
   width: 100%;
-  max-width: 450px;
   margin-top: 10px;
+  margin-left: 10px;
 }
 
 /* Main dropdown button */

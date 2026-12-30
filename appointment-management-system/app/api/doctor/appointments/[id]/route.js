@@ -5,6 +5,10 @@ import Doctor from "@/models/Doctor";
 import User from "@/models/User";
 import sendEmail from "@/libs/sendEmail";
 import { NextResponse } from "next/server";
+import {
+  appointmentConfirmedEmail,
+  appointmentRejectedEmail,
+} from "@/libs/emailTemplates";
 
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
@@ -209,6 +213,49 @@ export async function PATCH(request, { params }) {
       );
     }
 
+    // Step 9: Send email notification to patient
+
+    try {
+      // Get patient and doctor information
+      const appointmentDetails = await Appointment.findById(
+        updatedAppointment._id,
+      )
+        .populate("patientId", "name email")
+        .populate("doctorId", "name specialization");
+
+      const patient = appointmentDetails.patientId;
+      const doctor = appointmentDetails.doctorId;
+
+      if (patient?.email && doctor) {
+        if (status === "Confirmed") {
+          const emailHTML = appointmentConfirmedEmail(
+            patient,
+            doctor,
+            appointmentDetails,
+          );
+
+          await sendEmail(
+            patient.email,
+            "Appointment Confirmed - AppointEasy",
+            emailHTML,
+          );
+        } else if (status === "Rejected") {
+          const emailHTML = appointmentRejectedEmail(
+            patient,
+            doctor,
+            appointmentDetails,
+          );
+
+          await sendEmail(
+            patient.email,
+            "Appointment Rejected - AppointEasy",
+            emailHTML,
+          );
+        }
+      }
+    } catch (emailError) {
+      console.error("Appointment notification email failed:", emailError);
+    }
     // ========================================
     // SEND EMAIL WHEN APPOINTMENT IS CONFIRMED
     // ========================================
