@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useSession, signOut } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import Tooltip from "@mui/material/Tooltip";
 
 import styles from "../style/Sidebar.module.css";
 
@@ -12,22 +13,15 @@ import CloseIcon from "@mui/icons-material/Close";
 import GroupIcon from "@mui/icons-material/Group";
 import MedicalServicesIcon from "@mui/icons-material/MedicalServices";
 import PersonIcon from "@mui/icons-material/Person";
-import LogoutIcon from "@mui/icons-material/Logout";
 import { PanelLeft } from "lucide-react";
 
 export default function Sidebar() {
   const [open, setOpen] = useState(false);
 
-  // Get logged-in user's session
   const { data: session, status } = useSession();
-
-  // Get user role
   const role = session?.user?.role;
 
-  // Wait until session is loaded
-  if (status === "loading") {
-    return null;
-  }
+  if (status === "loading") return null;
 
   const adminLinks = [
     {
@@ -103,41 +97,36 @@ export default function Sidebar() {
         open ? styles.sidebarOpen : styles.sidebarClosed
       }`}
     >
+      {/* Sidebar Header */}
       <div className={styles.sidebarHeader}>
-        <button
-          className={styles.menuButton}
-          onClick={() => setOpen(!open)}
-          aria-label={open ? "Close sidebar" : "Open sidebar"}
+        <Tooltip
+          title={open ? "Collapse Sidebar" : "Expand Sidebar"}
+          placement="right"
         >
-          {open ? <CloseIcon /> : <PanelLeft size={22} />}
-        </button>
+          <button className={styles.menuButton} onClick={() => setOpen(!open)}>
+            {open ? <PanelLeft size={22} /> : <PanelLeft size={22} />}
+          </button>
+        </Tooltip>
 
         {open && <h3>Menu</h3>}
       </div>
 
-      {open && (
-        <div className={styles.sidebarContent}>
-          {sidebarLinks.map((link) => (
-            <Link
-              key={link.name}
-              href={link.href}
-              className={styles.sidebarLink}
-              onClick={() => setOpen(false)}
-            >
-              {link.icon}
-              <span>{link.name}</span>
-            </Link>
-          ))}
-
-          <button
-            className={styles.sidebarLink}
-            onClick={() => signOut({ callbackUrl: "/login" })}
+      {/* Navigation Icons - Always Visible */}
+      <div className={styles.sidebarContent}>
+        {sidebarLinks.map((link) => (
+          <Tooltip
+            key={link.name}
+            title={open ? "" : link.name}
+            placement="right"
+            arrow
           >
-            <LogoutIcon />
-            <span>Logout</span>
-          </button>
-        </div>
-      )}
+            <Link href={link.href} className={styles.sidebarLink}>
+              {link.icon}
+              {open && <span>{link.name}</span>}
+            </Link>
+          </Tooltip>
+        ))}
+      </div>
     </aside>
   );
 }
